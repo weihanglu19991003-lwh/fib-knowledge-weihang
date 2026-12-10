@@ -5,13 +5,15 @@ title: 学习路线
 
 # 从束流参数，理解微纳加工。
 
-面向 **Helios 5 CX / UX** 的 FIB 交互教材。章节中可以直接操作科学图解，用定性机制或明确假设的数值模型理解一次调参会改变什么。
+在 **Helios 5 CX / UX** 上找样、看裂纹、做元素分析或减薄 TEM 薄片时，从下面选出眼前的任务。每条路线给出可以先试的设置，以及该从图像或谱上看什么来决定下一步。
 
 ## 从你手头的问题出发
 
 | 我想理解 | 建议阅读顺序 |
 | --- | --- |
-| 电压和电流应分别看什么？ | [双束与基本量](./modules/01-fundamentals.md#voltage-current) → [SEM 取像](./modules/02-imaging.md#sem-settings) |
+| 第一次在金属块上找样，用多少 kV、多少 pA？ | [西湖 UX 找样起点与换档判断](./operations/imaging.md#sem) |
+| 图像更干净了，为什么裂纹的两条边反而并到一起？ | [电压、电流怎样影响空间分辨率](./modules/01-fundamentals.md#voltage-current) → [调焦与消像散](./modules/03-optics.md#defocus) |
+| 5 kV 看得清颗粒，为什么做 EDS 看不到 Fe K 峰？ | [按谱线阈值选电压，按计数选电流](./modules/02-imaging.md#eds-voltage) |
 | 为什么换档后图像变了？ | [光阑与束斑](./modules/03-optics.md#aperture-lens) → [探测器与模式](./modules/02-imaging.md#detector-modes) |
 | 如何判断倾转后打到哪里？ | [共心与 52° 几何](./modules/04-geometry.md#coincidence) → [两面清理](./modules/07-tem.md#two-faces) |
 | 为什么同剂量加工结果不同？ | [驻留与重叠](./modules/05-milling.md#dwell-time) → [帘幕、锥度和再沉积](./modules/06-artifacts.md#defect-signatures) |

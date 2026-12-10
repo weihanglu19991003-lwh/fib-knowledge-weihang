@@ -8,7 +8,17 @@
 
 ## SEM 参数选择 {#sem-settings}
 
-低剂量找样可以先用 **5 kV、0.34 nA** 作经验算例。西湖 Helios 5 UX 的公开 SOP 在本地找样给出 **5 kV、0.4 或 0.8 nA、ETD**。对于充电、污染或辐照敏感的表面，先缩短曝光或评估更低 landing energy，再决定是否需要更长驻留提高统计。需要做 EDS 时，按目标谱线与可接受的分析体积重新选能量。[西湖 UX SOP §6.6](../references.md#westlake-ux) · [SEM 电压和电流](./01-fundamentals.md#voltage-current)
+**在接地良好的金属块体上找压痕或刻线，先用 Field-Free 和 ETD 看全貌。** 西湖 Helios 5 UX 用 5 kV、0.4 或 0.8 nA 找样。建议从 0.4 nA 开始，视场里同时留一个标记和目标，找到后再放大。换下一档之前，先判断想看的是哪一种细节。[西湖 UX SOP §6.6](../references.md#westlake-ux) · [找样与曝光计算](../operations/imaging.md#sem)
+
+- **看镀层上的浅划痕。** 用 SE，在同一视场做一次 5 kV 与 3 kV 的试拍。先固定电流、探测器和像素数，每档重新调焦、消像散。低着陆能通常让表面起伏更突出。若 3 kV 下划痕两侧都清晰，优先用这一档。若反差增强却分不开两侧，回到能分开的档位。样品平整且工作距离合适时，可再试 Immersion 配 TLD-SE 收集细节。[低能 SEM](../references.md#sem-low-kv) · [电子探针与空间分辨率](./01-fundamentals.md#voltage-current)
+- **看抛光合金上的两相。** 保持样品方位，用 BSE 比较颗粒中心和相邻基体。若分区探测器相对两侧得到的明暗方向互换，优先检查坡度。若平坦区域仍有稳定反差，再取 EDS 谱判断元素。[BSE 分区和信号](#detector-modes) · [Goldstein，背散射电子](../references.md#goldstein)
+- **看 TEM 薄片哪里已变薄。** 装有 STEM 3+ 时，用 BF 比较同一材料在不同位置的透射亮度。结合另一面或独立厚度测量判断减薄终点。跨材料界面时，成分和衍射也会改变亮度。[薄片终点判断](../operations/tem.md#endpoint)
+
+### 做 EDS 时，怎样选电压和电流？ {#eds-voltage}
+
+**在抛光钢块上测 Fe K 系谱线时，可以这样选。** 先查 Fe 的 K 壳层电离阈值 7.112 keV。样品偏压为零时，5 kV 的电子能量低于这个阈值。若分析区是足够大的均匀相，可以从 **15 kV** 试取一张谱，入射能与阈值的比值约为 **2.1**。在颗粒中心和相邻基体分别取谱，看目标峰相对背景能否辨认。这里的 15 kV 是按 Fe K 阈值选出的试拍值。[NIST 铁 K 吸收边](../references.md#nist-fe-k) · [Goldstein，特征 X 射线](../references.md#goldstein)
+
+若颗粒很小，电子可以在周围基体中激发 X 射线，即使 SE 图里界面很锐利，EDS 元素图的边缘仍会变宽。这时可试较低着陆能和可激发的低能谱线，并检查峰重叠。若分析区足够大、谱峰仍淹在背景里，先延长活时间。需要提高采集速度时再加一档电流，观察有效计数率和探测器死时间。多收光子能改善峰的计数统计，空间上混入的基体信号也会一起累积。[Newbury，低能谱峰辨认](../references.md#eds-low-kv) · [Goldstein，X 射线产生体积](../references.md#goldstein)
 
 ## 探测器位置和模式 {#detector-modes}
 
