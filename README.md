@@ -28,8 +28,8 @@ npm run test:e2e
 
 ## 已有内容
 
-- 10 个知识模块索引，多数专业内容明确标记待完善。
-- 11 项交互式教学模型，显示输入、计算结果、SVG 和适用边界。
+- 10 个知识模块，其中前 8 个包含教材正文、近邻引用和原创图解。
+- 11 项图文内嵌交互及 15 组静态图解，工具索引保留原有锚点。
 - 本地全文搜索、章节导航、本页目录、深色模式、响应式布局。
 - 公式单元测试、静态链接 / base 检查、桌面与手机浏览器测试。
 
@@ -50,4 +50,4 @@ npm run test:e2e
 
 ## 长期维护
 
-开始开发前阅读 [AGENTS.md](AGENTS.md)、[CHANGELOG.md](CHANGELOG.md)、[ROADMAP.md](ROADMAP.md)、[CONTRIBUTING.md](CONTRIBUTING.md)、[REFERENCES.md](REFERENCES.md) 与 [PROJECT_STATUS.md](PROJECT_STATUS.md)。
+开始开发前阅读 [AGENTS.md](AGENTS.md)、[CHANGELOG.md](CHANGELOG.md)、[ROADMAP.md](ROADMAP.md)、[CONTRIBUTING.md](CONTRIBUTING.md)、[REFERENCES.md](REFERENCES.md) 、[PROJECT_STATUS.md](PROJECT_STATUS.md) 与 [FIGURE_GUIDELINES.md](FIGURE_GUIDELINES.md)。

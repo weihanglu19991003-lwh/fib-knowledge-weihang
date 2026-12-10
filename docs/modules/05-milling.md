@@ -1,42 +1,39 @@
----
-title: FIB 加工参数
----
-<span class="kicker">MODULE 05 / KNOWLEDGE INDEX</span>
-
 # FIB 加工参数
 
-本章为**待完善目录**，尚未形成设备操作指导。下列条目只界定未来学习范围，不构成已核实结论。
+## 驻留时间与多遍扫描 {#dwell-time}
 
-## 学习条目与待补资料
+**Dwell time（驻留时间）** $\tau$ 指每遍在单个像素的束流开启时长。单电荷离子数的期望为 $N=I\tau/e$，遍数 $m$ 使累计量乘以 $m$。回扫、blanking 和停顿会增加机器用时，在理想模型中不增加曝光。蛇形只是定位教学用的一种访问顺序，具体图形也可逐行回扫。[NPL，扫描栅格与 blanking](../references.md#npl143)
 
-| 条目 / Topic | 状态与下一步 |
-| --- | --- |
-| Dwell Time | 待完善：补充定义、证据来源与适用边界 |
-| Overlap X/Y | 待完善：补充定义、证据来源与适用边界 |
-| Pitch | 待完善：补充定义、证据来源与适用边界 |
-| Defocus / Blur | 待完善：补充定义、证据来源与适用边界 |
-| Relative Interaction Diameter | 待完善：补充定义、证据来源与适用边界 |
-| Scan Direction | 待完善：补充定义、证据来源与适用边界 |
-| Scan Strategy | 待完善：补充定义、证据来源与适用边界 |
-| Rectangle | 待完善：补充定义、证据来源与适用边界 |
-| Regular Cross Section（RCS） | 待完善：补充定义、证据来源与适用边界 |
-| Cleaning Cross Section（CCS） | 待完善：补充定义、证据来源与适用边界 |
-| Dose | 待完善：补充定义、证据来源与适用边界 |
-| Depth / Z Size | 待完善：补充定义、证据来源与适用边界 |
-| Volume per Dose | 待完善：补充定义、证据来源与适用边界 |
-| Milling Rate | 待完善：补充定义、证据来源与适用边界 |
-| Application File | 待完善：补充定义、证据来源与适用边界 |
+<ScienceLab kind="dwell" figure="5.1" />
 
-## 可用交互
+NPL 图 26 比较 TiN 平行槽。100 pA、12 nm 步长下，$1\,\mathrm{µs}\times1200$、$120\,\mathrm{µs}\times10$ 和 $1.2\,\mathrm{ms}\times1$ 有相同的每点总驻留，却得到不同槽深与再沉积，单遍长驻留最明显。分散去除量能改变后续离子遇到的形貌与飞出固体的路径。多遍也会增加回扫开销和漂移机会。图 26 是给定材料和槽几何的实验，不能推广为所有材料的最佳遍数。[NPL，图 26a–d](../references.md#npl143) · [纳米结构扫描研究书目](../references.md#kolomiytsev)
 
-[驻留时间](../labs.md#dwell-time) · [重叠](../labs.md#overlap) · [离焦](../labs.md#defocus)。均为理想模型或定性示意。
+## X/Y 重叠与局部剂量 {#overlap}
 
-## 编写与验证边界
+**Pitch（扫描步长）**定义在相邻中心之间。采用直径 $d$ 的线性重叠定义时，$p_x=d(1-O_x)$、$p_y=d(1-O_y)$。重叠百分比按长度计算，和圆形共用面积不同。忽略图形边缘，在均匀点阵内部：
 
-正式扩展每个条目时，记录英文术语、定义、物理原理、影响因素、操作意义、CX / UX 适用设置、常见误解、交互模型和参考来源。以独立页面承载较长内容，保留本章索引。
+$$\Phi_{\text{pass}}\approx\frac{I\tau}{e p_xp_y}.$$
 
-设备配置、探测器命名、材料工艺与实际参数需要本机手册或已授权的 SOP。未经验证的项目保持“待核实”；不把低电压、补偿角等教学输入直接当作加工建议。
+固定每点 $\tau$ 时，增加任一轴重叠会增加平均面剂量。如果目的是只比较局部均匀性，改用固定参考面剂量，并把 $\tau$ 按 $p_xp_y$ 成比例调整。图 A 固定画圆大小以突出归一化间距。图 B 用 FWHM 等于 $d$ 的二维高斯，把网格贡献叠加到穿过中心的一条线上。高重叠时波纹减小，但高斯假设与真实束尾、空白时间和边缘需要单独核对。[NPL，栅格几何](../references.md#npl143) · [几何与剂量推导](../references.md#m1)
 
-## 资料
+<ScienceLab kind="overlap" figure="5.2" />
 
-见[资料与证据等级](../references.md)。当前尚未导入 CX / UX 操作手册、实验记录或实验室 SOP；不宣称完成该模块专业内容的核实。
+在同一 $\tau$ 下，两个方向都由 0% 改为 50% 会把单个像素占据的面积变为四分之一，离子面剂量变为四倍。若保持剂量，驻留应降为四分之一。若可设的最短驻留无法达到该值，需联合考虑电流、遍数、图形尺寸和软件限制。**Relative Interaction Diameter** 属于软件的束斑或相互作用尺寸定义，须核查对应版本的参考值与换算方式，不能直接视为实测 FWHM。
+
+## 离焦、Blur 与有效面积 {#defocus}
+
+固定总电流、径向 Gaussian 时，样品面束宽 $\sigma$ 增大使峰值按 $1/\sigma^2$ 下降，并把更多剂量分配到边缘。这个变化可能减弱高峰带来的不均，也可能扩大加工边界。软件 **Blur** 是否实施离焦及其与实测束斑的关系需本机校准。改变模型束宽并不自动改变重叠工具里输入的 $d$，因为这两个模型分别用 $\sigma$ 与线性直径描述分布。[束流剖面与单位](./03-optics.md#defocus) · [模型说明](../references.md#m1)
+
+<ScienceLab kind="defocus" figure="5.3" />
+
+## Pattern 与扫描方向 {#patterns}
+
+**Rectangle** 表示给定矩形中的去除或沉积图形。**RCS（Regular Cross Section）** 在西湖案例中用于开槽形成截面。**CCS（Cleaning Cross Section）**用于薄片边界清理，方向影响哪些面最晚暴露、溅射物去向及边界保持。此处图解区分目标几何和访问顺序，准确的访问算法、深度权重和参数名单需相应软件手册。[西湖 UX，§7.3 与附表](../references.md#westlake-ux) · [NPL，双槽方向和再沉积](../references.md#npl143)
+
+<SciencePlate kind="patterns" number="5.4" />
+
+## 深度和去除率标定 {#dose-depth}
+
+**Depth/Z size** 表示计划去除的几何深度。**Application File** 将材料模型及扫描设定关联到过程计划。使用单位电荷去除体积 $S_{\mathcal V}$（例如 µm³/nC）的线性近似，$\mathcal V\approx S_{\mathcal V}It$。实验中可以对同电压、角度、电流档与扫描策略做一组测试槽，测量去除体积，拟合 $\mathcal V$ 对 $Q$ 的局部斜率，再检查不同深度是否保有这个斜率。
+
+深槽的再沉积、材料分层、入射角变化和束斑边缘使实际去除率偏离体材料标定。计划深度也不是最终薄片厚度。薄片厚度是两面之间的剩余距离，需要分别观察两面的去除及 ROI 位置。[NPL，图 26d 的深度偏差](../references.md#npl143) · [薄片厚度与清理](./07-tem.md#polishing)

@@ -16,3 +16,11 @@
 - 保持 Pages base `/fib-knowledge-weihang/`；保留导航、搜索、手机布局、深色模式。
 - 重要更新同步 CHANGELOG 和 PROJECT_STATUS；保留未运行/失败检查及部署权限限制。
 - 未经验证不声称部署成功；不提交密钥、受限手册、未经授权的数据或构建缓存。
+
+## 科学教材维护
+
+- 修改前同时阅读 FIGURE_GUIDELINES.md 与 references/verification.md。新增核心内容先检索厂商、大学 SOP 和原始学术资料，阅读可用正文或摘要，再把支持该结论的来源放在相邻段落。
+- 先核对型号、配置、材料、版本和证据类型，再扩展概念及图解。保留来源冲突与未验证线索。只读过题名或书目时不能写成技术依据。
+- 登记 references/sources.json，并运行 node scripts/render-references.mjs 生成公开目录。更新 verification.md 和 research-queue.md，记录查到、未知与下一步。
+- 在首次解释相应概念处嵌入图和交互。工具索引保留现有锚点。可以复用组件和纯模型。复杂图使用独立面板，并说明图形编码。
+- 增加真实 SVG 几何回归检查，并在桌面、手机、暗色与重要边界状态下检查渲染。区分理论校验、视觉复核和实机标定，可单独报告。

@@ -1,37 +1,19 @@
----
-title: 空间几何与样品台
----
-<span class="kicker">MODULE 04 / KNOWLEDGE INDEX</span>
-
 # 空间几何与样品台
 
-本章为**待完善目录**，尚未形成设备操作指导。下列条目只界定未来学习范围，不构成已核实结论。
+## 工作距离和 Z 关联 {#working-distance}
 
-## 学习条目与待补资料
+**WD（Working distance）**是聚焦的物面到电子柱参考位置之间的工作距离。**Stage Z** 是台坐标读数，受夹具、装样高度和参考零点影响。移动样品与改变电子柱焦距可以分别改变图像清晰度和读数，因此不可把 Stage Z 当成实测 WD。**Link Z to FWD** 关联已聚焦表面和软件的工作距离参考，具体执行步骤及坐标语义依据仪器版本。西湖 SOP 的速查表把 Link to FWD 和确认共心分别记为不同步骤。[西湖 UX，§6–7 与附表](../references.md#westlake-ux)
 
-| 条目 / Topic | 状态与下一步 |
-| --- | --- |
-| Working Distance | 待完善：补充定义、证据来源与适用边界 |
-| Stage Z | 待完善：补充定义、证据来源与适用边界 |
-| Link Z to FWD | 待完善：补充定义、证据来源与适用边界 |
-| Eucentric Height | 待完善：补充定义、证据来源与适用边界 |
-| Beam Coincidence | 待完善：补充定义、证据来源与适用边界 |
-| Stage Tilt | 待完善：补充定义、证据来源与适用边界 |
-| Stage Rotation | 待完善：补充定义、证据来源与适用边界 |
-| Scan Rotation | 待完善：补充定义、证据来源与适用边界 |
-| 52° 双束几何关系 | 待完善：补充定义、证据来源与适用边界 |
-| 样品坐标系与束流坐标系 | 待完善：补充定义、证据来源与适用边界 |
+## 共心、同位点与 52° {#coincidence}
 
-## 可用交互
+**Eucentric height（共心高度）**把 ROI 调到台倾转轴附近，使小幅倾转时视野漂移减小。**Coincidence（束重合）**是同一个空间位置落在 SEM 和 FIB 设计束轴的交点。两者在设备参考几何中关联，但实验上需分别核验。规格书把两束 coincidence 点列在 4 mm 的分析工作距离，ORNL 的 CX 设备页面给出 52° 束轴夹角。52° 是此模型约定，当前夹具安装和安全空间由本机检查决定。[CX、UX，Chamber](../references.md#tf-cx) · [ORNL 的 CX](../references.md#ornl-cx) · [西湖 UX 的共心步骤](../references.md#westlake-ux)
 
-[空间几何](../labs.md#dualbeam-geometry)。均为理想模型或定性示意。
+<SciencePlate kind="eucentric" number="4.1" />
 
-## 编写与验证边界
+将样品外法线从 SEM 方向向 FIB 转过 $\theta$，在同一个剖面内，对应入射角幅值为 $\theta_{\rm SEM}=\theta$、$\theta_{\rm FIB}=|52^\circ-\theta|$。例如，$\theta=0^\circ$ 时 SEM 沿法线，$\theta=52^\circ$ 时 FIB 沿法线。图中的蓝、橙弧线共用真实绘图角和同一交点。[二维推导条件](../references.md#m1)
 
-正式扩展每个条目时，记录英文术语、定义、物理原理、影响因素、操作意义、CX / UX 适用设置、常见误解、交互模型和参考来源。以独立页面承载较长内容，保留本章索引。
+<ScienceLab kind="geometry" figure="4.2" />
 
-设备配置、探测器命名、材料工艺与实际参数需要本机手册或已授权的 SOP。未经验证的项目保持“待核实”；不把低电压、补偿角等教学输入直接当作加工建议。
+## 旋转的坐标系 {#rotations}
 
-## 资料
-
-见[资料与证据等级](../references.md)。当前尚未导入 CX / UX 操作手册、实验记录或实验室 SOP；不宣称完成该模块专业内容的核实。
+**Stage tilt** 改变样品相对束轴的三维方向。**Stage rotation** 转动承样台，改变样品轴及两面与束轴的关系。**Scan rotation** 旋转偏转光栅或视图的采样方向，实体样品仍在原来的位置。截面有斜装或经历旋转时，台面读数与局部薄片法线夹角未必相同。记录台的绝对角、转向、视图坐标、正在加工的面和图形扫描方向，换另一面前重新用可见特征确认。[西湖 UX，§7.3](../references.md#westlake-ux) · [两面清理示意](./07-tem.md#two-faces)

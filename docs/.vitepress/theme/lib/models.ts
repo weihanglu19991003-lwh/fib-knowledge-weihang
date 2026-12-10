@@ -47,3 +47,26 @@ export function profile(x: number, sigma: number, tailFraction: number) {
   const g = (s: number) => Math.exp(-x * x / (2 * s * s)) / (Math.sqrt(2 * Math.PI) * s)
   return (1 - tailFraction) * g(sigma) + tailFraction * g(sigma * 4)
 }
+
+/** Uniform interior lattice, one charge state, no edge effects or blanking. */
+export function scanDose(diameterNm: number, overlapX: number, overlapY: number, currentPA: number, referenceUs: number, fixedDose: boolean) {
+  const px = pitch(diameterNm, overlapX)
+  const py = pitch(diameterNm, overlapY)
+  const referenceArea = (diameterNm / 2) ** 2
+  const dwellUs = fixedDose ? referenceUs * px * py / referenceArea : referenceUs
+  return { px, py, dwellUs, ionsPerNm2: dwell(currentPA, dwellUs) / (px * py) }
+}
+
+/** Dimensionless Gaussian sum of a periodic lattice, with terms about 5 σ from the sample. */
+export function gaussianLatticeFactor(position: number, pitchNm: number, sigmaNm: number) {
+  finite(position, pitchNm, sigmaNm)
+  if (pitchNm <= 0 || sigmaNm <= 0) throw new RangeError('步长和 σ 须大于零')
+  const nearest = Math.round(position / pitchNm)
+  const neighbors = Math.ceil(5 * sigmaNm / pitchNm)
+  let sum = 0
+  for (let index = nearest - neighbors; index <= nearest + neighbors; index++) {
+    const distance = (position - index * pitchNm) / sigmaNm
+    sum += Math.exp(-distance * distance / 2)
+  }
+  return sum
+}
