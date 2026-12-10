@@ -1,12 +1,16 @@
 <script setup lang="ts">
+import { useOperation } from '../../lib/context'
+import { materialRow } from '../../lib/materials'
 import { computed, onMounted, onUnmounted, ref } from 'vue'
 import { blank, bindNotebook, records, saveEntries } from '../../lib/notebook'
 import { calibration, numberText as f } from '../../lib/operations'
 const keys = {
+  state: '材料晶态',
+  incidence: '入射角 (°)',
   material: '材料',
   device: '设备',
   voltage: '电压 (kV)',
-  orientation: '晶向 / 入射角',
+  orientation: '晶向',
   app: 'Application File',
   pattern: 'Pattern',
   direction: '扫描策略',
@@ -18,7 +22,8 @@ const keys = {
   depth: '实测深度 (µm)',
   volume: '或实测体积 (µm³)',
 }
-const row = ref({
+const { params, linked, toggle, shared } = useOperation()
+const local = ref({
   ...blank('材料标定'),
   name: '测试坑',
   material: 'Si',
@@ -33,7 +38,44 @@ const row = ref({
   source: '个人标定',
   status: '实测',
 })
+const row = computed(
+  () =>
+    new Proxy(local.value, {
+      get(obj, key) {
+        return key in params.value
+          ? params.value[key as keyof typeof params.value]
+          : Reflect.get(obj, key)
+      },
+      set(obj, key, val) {
+        if (key in params.value)
+          params.value[key as keyof typeof params.value] = val
+        else Reflect.set(obj, key, val)
+        return true
+      },
+    }),
+)
 const note = ref('')
+async function addMaterial() {
+  if (!result.value) return
+  try {
+    const r = materialRow({
+      ...row.value,
+      ...params.value,
+      source: '个人测试坑实测',
+      status: '实测',
+      name: row.value.material + ' 测试坑',
+      id: crypto.randomUUID(),
+      k: String(result.value.k),
+      kRef: row.value.kRef,
+    })
+    await saveEntries([r])
+    params.value.k = r.k
+    if(linked.value)shared.measured.value=true
+    note.value = '标定 K 已加入个人材料数据库'
+  } catch (e) {
+    note.value = String(e)
+  }
+}
 const result = computed(() => {
   const v = row.value
   const volume = v.volume.trim()
@@ -65,6 +107,8 @@ const rows = computed(() =>
           'device',
           'voltage',
           'orientation',
+          'state',
+          'incidence',
           'app',
           'pattern',
           'direction',
@@ -127,6 +171,9 @@ async function save() {
 </script>
 <template>
   <section class="op-box">
+    <button @click="toggle">
+      {{ linked ? '共享操作参数 · 解除联动' : '独立算例 · 恢复联动' }}
+    </button>
     <div class="op-title">用测试坑标定实际去除率</div>
     <div class="op-inputs">
       <label v-for="(label, key) in keys" :key="key"
@@ -140,6 +187,9 @@ async function save() {
     <p v-else>
       请填写正的体积或面积与深度，以及电流、时间、参考 K 和设定深度。
     </p>
+    <button :disabled="!result" @click="addMaterial">
+      确认将实测 K 加入材料库
+    </button>
     <button @click="save" :disabled="!result">保存一次实测</button>
     <p role="status">{{ note }}</p>
     <template v-if="stats"

@@ -417,5 +417,37 @@
     "supports": "30 keV FIB 热传导计算比较材料和支撑形状，对 SiO₂ 与柱状试样的温升差别给出物理解释。",
     "scope": "计算研究，未取得本机试样的热阻、热容或 20 s 阈值。",
     "reading": "区分移动热源的局部峰值与本站单热容的平均响应。"
+  },
+  {
+    "id": "case-5cx",
+    "category": "加工研究",
+    "author": "She 等",
+    "title": "Anodic coordination polymerization for bilayer passivation of copper against oxidation",
+    "year": 2026,
+    "version": "Nature Communications",
+    "locator": "Methods · Cross-sectional characterization",
+    "supports": "钝化铜截面保护、粗减薄及低能清理的电压、电流和去除量设定。",
+    "scope": "仅该截面；volume per dose 是报告的工艺设定。",
+    "reading": "逐步与西湖 UX SOP 对照，保留样品与束种。",
+    "url": "https://doi.org/10.1038/s41467-026-72231-z",
+    "doi": "10.1038/s41467-026-72231-z",
+    "state": "方法全文",
+    "accessed": "2026-12-10"
+  },
+  {
+    "id": "case-5ux",
+    "category": "加工研究",
+    "author": "Pham 等",
+    "title": "Local Structural Signatures of Shear Bands in Metallic Glasses via Electron Nanodiffraction",
+    "year": 2026,
+    "version": "Small Methods",
+    "locator": "Methods · Site-specific cross-section preparation",
+    "supports": "剪切带定点碳保护层及镓束定位标记的步骤。",
+    "scope": "样品为金属玻璃，来源为研究论文。",
+    "reading": "逐步与西湖 UX SOP 对照，保留样品与束种。",
+    "url": "https://doi.org/10.1002/smtd.70850",
+    "doi": "10.1002/smtd.70850",
+    "state": "方法全文",
+    "accessed": "2026-12-10"
   }
 ]

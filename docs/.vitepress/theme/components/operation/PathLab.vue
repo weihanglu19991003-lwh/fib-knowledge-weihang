@@ -2,19 +2,21 @@
 import { computed, onUnmounted, ref, watch } from 'vue'
 import {
   route,
-  inspectBitmap,
   inspectStream,
   bitmapDwell,
   type Route,
 } from '../../lib/patterns'
 import { numberText as f } from '../../lib/operations'
+import { readRgb } from '../../lib/design-files'
+import { useOperation } from '../../lib/context'
+const op = useOperation()
 const kind = ref<Route>('Serpentine'),
   reverse = ref(false),
   index = ref(0),
   playing = ref(false),
   passes = ref(1),
-  us = ref(2),
-  pa = ref(100)
+  us = op.numeric('dwell'),
+  pa = op.numeric('current')
 const points = computed(() => route(kind.value, reverse.value))
 const length = computed(() => points.value.length * passes.value)
 const active = computed(() => points.value[index.value % points.value.length])
@@ -64,14 +66,21 @@ async function inspect(event: Event) {
   try {
     if (file.size > 12e6) throw Error('文件限 12 MB')
     if (file.name.toLowerCase().endsWith('.bmp')) {
-      const r = inspectBitmap(await file.arrayBuffer())
+      const r = readRgb(await file.arrayBuffer(), pattern.value)
       report.value =
         '24-bit RGB BMP，' +
         r.width +
         ' × ' +
         r.height +
         ' 像素；文件行序' +
-        (r.topDown ? '自上而下' : '自下而上')
+        (r.topDown ? '自上而下' : '自下而上') +
+        '；开束像素 ' +
+        r.open +
+        '，累计 ' +
+        f(r.us) +
+        ' µs，电荷 ' +
+        f(r.us * pa.value * 1e-9) +
+        ' nC'
     } else {
       const r = inspectStream(await file.text())
       report.value =
@@ -88,11 +97,17 @@ async function inspect(event: Event) {
     report.value = String(e)
   }
 }
-function advanceOne() { pause(); next() }
+function advanceOne() {
+  pause()
+  next()
+}
 </script>
 <template>
   <section class="op-box">
     <div class="op-title">逐点观察扫描与空白跳转</div>
+    <button @click="op.toggle">
+      {{ op.linked.value ? '共享操作参数 · 解除联动' : '独立算例 · 恢复联动' }}
+    </button>
     <div class="op-inputs">
       <label
         >路径<select v-model="kind">
@@ -115,11 +130,15 @@ function advanceOne() { pause(); next() }
         </select></label
       ><label
         >驻留 (µs)<select v-model.number="us">
-          <option v-for="n in [0.25, 0.5, 1, 2, 4]">{{ n }}</option>
+          <option v-for="n in [...new Set([us, 0.25, 0.5, 1, 2, 4])]">
+            {{ n }}
+          </option>
         </select></label
       ><label
         >电流 (pA)<select v-model.number="pa">
-          <option v-for="n in [10, 100, 1000]">{{ n }}</option>
+          <option v-for="n in [...new Set([pa, 10, 100, 1000])]">
+            {{ n }}
+          </option>
         </select></label
       >
     </div>
@@ -164,10 +183,7 @@ function advanceOne() { pause(); next() }
     </svg>
     <div class="op-actions">
       <button @click="play">{{ playing ? '暂停' : '播放' }}</button
-      ><button
-        @click="advanceOne"
-      >
-        下一点</button
+      ><button @click="advanceOne">下一点</button
       ><button @click="reset">从头观察</button>
     </div>
     <p>
@@ -177,6 +193,11 @@ function advanceOne() { pause(); next() }
     </p>
     <details>
       <summary>Bitmap 通道与离线文件检查</summary>
+      <button @click="op.toggle">
+        {{
+          op.linked.value ? '共享操作参数 · 解除联动' : '独立算例 · 恢复联动'
+        }}
+      </button>
       <div class="op-inputs">
         <label
           >绿色 G<input type="range" min="0" max="255" v-model.number="g" />{{

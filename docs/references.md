@@ -258,6 +258,24 @@ Tohru Ishitani、Hiroyasu Kaga · 1995 · Journal of Electron Microscopy · **�
 - **阅读指导**　区分移动热源的局部峰值与本站单热容的平均响应。
 - [原始资源](<https://doi.org/10.1093/oxfordjournals.jmicro.a051185>) · DOI 10.1093/oxfordjournals.jmicro.a051185
 
+### Anodic coordination polymerization for bilayer passivation of copper against oxidation {#case-5cx}
+
+She 等 · 2026 · Nature Communications · **方法全文**
+
+- **读到的位置**　Methods · Cross-sectional characterization。查阅于 2026-12-10。
+- **支持范围**　钝化铜截面保护、粗减薄及低能清理的电压、电流和去除量设定。 仅该截面；volume per dose 是报告的工艺设定。
+- **阅读指导**　逐步与西湖 UX SOP 对照，保留样品与束种。
+- [原始资源](<https://doi.org/10.1038/s41467-026-72231-z>) · DOI 10.1038/s41467-026-72231-z
+
+### Local Structural Signatures of Shear Bands in Metallic Glasses via Electron Nanodiffraction {#case-5ux}
+
+Pham 等 · 2026 · Small Methods · **方法全文**
+
+- **读到的位置**　Methods · Site-specific cross-section preparation。查阅于 2026-12-10。
+- **支持范围**　剪切带定点碳保护层及镓束定位标记的步骤。 样品为金属玻璃，来源为研究论文。
+- **阅读指导**　逐步与西湖 UX SOP 对照，保留样品与束种。
+- [原始资源](<https://doi.org/10.1002/smtd.70850>) · DOI 10.1002/smtd.70850
+
 ## 特殊材料与未读资料
 
 特殊材料先读厂商应用资料中的材料权衡，再按材料、离子种类和温度寻找原始案例。目标机的软件版本、绝对探测器位置、部分论文正文与独立实验标定仍待补齐。访问失败和仅核对书目的资料保留在研究队列。

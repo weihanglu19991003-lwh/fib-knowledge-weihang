@@ -79,9 +79,10 @@ export function segmented(
   eta: number,
   resistance: number,
   capacity: number,
-  k: number,
+  k?: number,
 ) {
-  positive(on, interval, resistance, capacity, k)
+  positive(on, interval, resistance, capacity)
+  if (k !== undefined) positive(k)
   nonnegative(gap)
   if (!(eta >= 0 && eta <= 1)) throw Error('吸收比例需在 0–1 之间')
   const segments = Math.ceil(on / interval)
@@ -117,7 +118,7 @@ export function segmented(
     elapsed: t,
     seconds: on,
     shot: exposure(kV, pA, Math.min(interval, on)),
-    volume: k * total.charge,
+    volume: k === undefined ? NaN : k * total.charge,
   }
 }
 const rad = Math.PI / 180

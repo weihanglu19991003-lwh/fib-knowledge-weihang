@@ -1,7 +1,8 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
-import { dogbone, pillar } from '../../lib/specimens'
+import { bridgeGeometry, pillar } from '../../lib/specimens'
 import { numberText as f } from '../../lib/operations'
+import DesignExport from './DesignExport.vue'
 import GaugeDose from './GaugeDose.vue'
 import Inputs from './Inputs.vue'
 import { useInputs, type Field } from './useInputs'
@@ -33,12 +34,17 @@ const fields: Field[] = isP
         ? ([
             ['arm', '臂宽 (µm)', 0.2, 10],
             ['rise', '加载臂高度 (µm)', 2, 40],
+            ['cavity', '桥中心至底座内缘 (µm)', 1, 40],
             ['base', '底部支撑厚 (µm)', 0.3, 10],
+            ['relativeDose', '界面右侧驻留倍率', 0.05, 20],
             ['interface', '界面横向位置 (%)', 0, 100],
           ] as Field[])
         : []),
     ]
 const {
+  operation,
+  linked,
+  toggle,
   values: v,
   error,
   set,
@@ -46,7 +52,8 @@ const {
   fields,
   isP
     ? [2, 8, 6, 1, 0.03, 0.27, 500, 0.2, 10, 1]
-    : [4, 1, 3, 1, 0.3, 1, 0.25, 1.2, 7, 1, 50],
+    : [4, 1, 3, 1, 0.3, 1, 0.25, 1.2, 7, 7, 1, 1, 50],
+  { pa: 'current', k: 'k', dwell: 'dwell', pitch: 'pitch' },
 )
 const phase = ref('精加工')
 const shape = computed(() => {
@@ -57,47 +64,10 @@ const shape = computed(() => {
       if (v.d / 2 + v.margin >= v.out / 2) throw Error('粗加工余量超出外圈')
       return { p }
     }
-    const d = dogbone(v.l, v.w, v.g, v.end, v.r)
-    // Bridge and arms share solid contact along the grip ends.
-    const outer = d.half + (cup ? v.arm : 0),
-      top = cup ? -v.rise : -v.g / 2,
-      floor = cup ? v.rise + v.base : v.g / 2
-    if (cup && v.rise <= v.g / 2) throw Error('加载臂高度须超过夹持段半宽')
-    const armPath = cup
-      ? [
-          'M',
-          -outer,
-          top,
-          'H',
-          -d.half,
-          'V',
-          v.rise - v.r,
-          'Q',
-          -d.half,
-          v.rise,
-          -d.half + v.r,
-          v.rise,
-          'H',
-          d.half - v.r,
-          'Q',
-          d.half,
-          v.rise,
-          d.half,
-          v.rise - v.r,
-          'V',
-          top,
-          'H',
-          outer,
-          'V',
-          floor,
-          'H',
-          -outer,
-          'Z',
-        ].join(' ')
-      : ''
+    const { d, outer, top, floor, armPath } = bridgeGeometry(v, cup)
     const scale = Math.min(
       250 / (2 * outer + 2 * v.margin),
-      119 / (floor - top + 2 * v.margin),
+      (cup ? 190 : 119) / (floor - top + 2 * v.margin),
       65 / v.h,
     )
     return {
@@ -107,7 +77,7 @@ const shape = computed(() => {
       floor,
       armPath,
       scale,
-      cy: 100 - (scale * (floor + top)) / 2,
+      cy: (cup ? 143 : 100) - (scale * (floor + top)) / 2,
     }
   } catch (e) {
     return { message: (e as Error).message }
@@ -119,6 +89,9 @@ const shape = computed(() => {
     <div class="op-title">
       {{ isP ? '环形微柱' : cup ? '一体式杯形 PTP' : 'Dog-bone' }} · 参数化设计
     </div>
+    <button type="button" :aria-pressed="linked" @click="toggle">
+      {{ linked ? '共享操作参数 · 解除联动' : '独立算例 · 恢复联动' }}
+    </button>
     <Inputs :fields="fields" :values="v" @change="set" />
     <div class="op-actions">
       <button
@@ -191,9 +164,7 @@ const shape = computed(() => {
         {{ f(shape.p.aspect) }}，理想去除 {{ f(shape.p.volume) }} µm³，开束
         {{ f((1000 * shape.p.volume) / (v.pa * v.k)) }} s。顶部假设受损占比
         {{ f(100 * shape.p.damage) }}%。方格近似每遍剂量
-        {{
-          f((v.pa * v.dwell * 1e-6) / (v.pitch * v.pitch * 1e-6) / 1000)
-        }}
+        {{ f((v.pa * v.dwell * 1e-6) / (v.pitch * v.pitch * 1e-6) / 1000) }}
         nC/µm²。
       </p></template
     >
@@ -202,7 +173,7 @@ const shape = computed(() => {
         <svg
           v-for="view in ['正视', '轴测', '侧视']"
           :key="view"
-          viewBox="0 0 360 201"
+          :viewBox="cup ? '0 0 360 278' : '0 0 360 201'"
           class="scientific-svg"
           role="img"
           :aria-label="view + '几何'"
@@ -294,7 +265,44 @@ const shape = computed(() => {
               class="guide-line"
             />
           </g>
-          <text x="14" y="187" class="small">
+          <g v-if="view === '正视'">
+            <path
+              :d="
+                'M' +
+                (170 - (v.l * shape.scale!) / 2) +
+                ' 39v9m0-4h' +
+                v.l * shape.scale! +
+                'm0-5v9'
+              "
+              class="dimension fine"
+            />
+            <text x="170" y="37" text-anchor="middle" class="small">
+              L {{ f(v.l) }} µm
+            </text>
+            <path
+              :d="
+                'M173 ' +
+                (shape.cy! - (v.w * shape.scale!) / 2) +
+                'h7m-3 0v' +
+                v.w * shape.scale! +
+                'm-4 0h7'
+              "
+              class="dimension fine"
+            />
+          </g>
+          <g v-if="view === '侧视'">
+            <path
+              :d="
+                'M142 ' +
+                (cup ? 240 : 157) +
+                'v9m0-4h' +
+                v.h * shape.scale! +
+                'm0-5v9'
+              "
+              class="dimension fine"
+            />
+          </g>
+          <text x="14" :y="cup ? 266 : 187" class="small">
             {{
               view === '侧视'
                 ? '面外厚度 ' + f(v.h) + ' µm'
@@ -306,7 +314,12 @@ const shape = computed(() => {
         </svg>
       </div>
       <p>
-        标距截面积 {{ f(v.w * v.h) }} µm²，试样桥全长
+        标距宽 {{ f(v.w) }} µm，夹持宽 {{ f(v.g) }} µm，圆角 R
+        {{ f(v.r) }} µm。<span v-if="cup"
+          >臂间净跨 {{ f(shape.d.full) }} µm，右侧驻留倍率
+          {{ v.relativeDose }}，桥中段以下至底座净高
+          {{ f(v.cavity - v.w / 2) }} µm。</span
+        >标距截面积 {{ f(v.w * v.h) }} µm²，试样桥全长
         {{ f(shape.d.full) }} µm。图中着色轮廓表示本阶段余量带。{{
           cup
             ? '虚线指示界面；臂的弯曲、桥的应变与压头载荷之间需有限元与位移标定。'
@@ -323,5 +336,12 @@ const shape = computed(() => {
         :margin="v.margin"
         :phase="phase"
     /></template>
+    <DesignExport
+      v-if="!shape.message"
+      :operation="operation"
+      :kind="kind"
+      :v="v"
+      :phase="phase"
+    />
   </section>
 </template>

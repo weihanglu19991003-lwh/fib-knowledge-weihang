@@ -2,6 +2,7 @@
 import { computed, ref } from 'vue'
 import { defaults, records, bindNotebook } from '../../lib/notebook'
 import { onMounted, onUnmounted } from 'vue'
+import { useOperation } from '../../lib/context'
 import { exposure, numberText as f } from '../../lib/operations'
 const props = defineProps<{ stage: string }>()
 const selected = ref(props.stage)
@@ -20,11 +21,20 @@ const cases = computed(() =>
 const example = computed(
   () => cases.value.find((r) => r.id === id.value) ?? defaults[selected.value],
 )
-const t = ref(props.stage === '中间减薄' ? 300 : 120),
-  target = ref(props.stage === '中间减薄' ? 100 : 60),
-  reserve = ref(20),
-  a = ref(50),
-  interval = ref(20)
+const { numeric, params, linked, toggle, shared } = useOperation()
+const t = numeric('thickness'),
+  target = numeric('targetThickness'),
+  reserve = numeric('reserve'),
+  interval = numeric('segment'),
+  a = ref(50)
+function applyCase() {
+  const r = example.value
+  if (!r) return
+  for (const k of ['voltage', 'current', 'pattern', 'device'] as const)
+    params.value[k] = r[k] || ''
+  params.value.k = r.k || ''
+  if (linked.value) shared.source.value = r.source || '个人阶段案例'
+}
 const budget = computed(() =>
   Number.isFinite(t.value) &&
   Number.isFinite(target.value) &&
@@ -36,10 +46,14 @@ const budget = computed(() =>
     : null,
 )
 const total = computed(() =>
-  Number.isFinite(interval.value) && interval.value > 0
+  Number.isFinite(interval.value) &&
+  interval.value > 0 &&
+  Number(params.value.voltage) > 0 &&
+  Number(params.value.current) >= 0 &&
+  params.value.current !== ''
     ? exposure(
-        Number(example.value.voltage),
-        Number(example.value.current),
+        Number(params.value.voltage),
+        Number(params.value.current),
         interval.value,
       )
     : null,
@@ -53,6 +67,9 @@ onUnmounted(() => stop?.())
 <template>
   <section class="op-box">
     <div class="op-title">本阶段的电荷与两侧余量</div>
+    <button @click="toggle">
+      {{ linked ? '共享操作参数 · 解除联动' : '独立算例 · 恢复联动' }}
+    </button>
     <div class="op-inputs">
       <label
         >阶段<select v-model="selected" @change="id = ''">
@@ -69,11 +86,12 @@ onUnmounted(() => stop?.())
         >本次开束 (s)<input type="number" min="0.1" v-model.number="interval"
       /></label>
     </div>
+    <button @click="applyCase">采用此阶段案例</button>
     <p>
-      {{ example.source }} · {{ example.voltage }} kV · {{ example.current }} pA
-      · {{ example.pattern }}。<span v-if="total"
-        >本次电荷 {{ f(total.charge) }} nC，入射能量
-        {{ f(total.energy) }} µJ。</span
+      参考 · {{ example.source }} · {{ example.voltage }} kV ·
+      {{ example.current }} pA · {{ example.pattern }}。<span v-if="total"
+        >当前 {{ params.voltage }} kV / {{ params.current }} pA，本次电荷
+        {{ f(total.charge) }} nC，入射能量 {{ f(total.energy) }} µJ。</span
       >
     </p>
     <div class="op-inputs">

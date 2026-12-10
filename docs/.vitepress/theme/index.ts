@@ -1,3 +1,6 @@
+import QuickReference from './components/operation/QuickReference.vue'
+import CurrentOperation from './components/operation/CurrentOperation.vue'
+import { createOperation, operationKey } from './lib/context'
 import StageBudget from './components/operation/StageBudget.vue'
 import FocusLab from './components/operation/FocusLab.vue'
 import CrossSectionLab from './components/operation/CrossSectionLab.vue'
@@ -22,8 +25,11 @@ import './operations.css'
 export default {
   extends: DefaultTheme,
   enhanceApp({ app }) {
+    app.provide(operationKey, createOperation())
     for (const [name, component] of Object.entries({
       StageBudget,
+      QuickReference,
+      CurrentOperation,
       TemSteps,
       FocusLab,
       CrossSectionLab,

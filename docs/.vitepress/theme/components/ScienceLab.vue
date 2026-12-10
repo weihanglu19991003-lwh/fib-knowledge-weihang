@@ -1,5 +1,7 @@
 <script setup lang="ts">
 import { computed, reactive, ref } from 'vue'
+import { useData } from 'vitepress'
+import { useOperation, type Param } from '../lib/context'
 import { configs } from '../lib/figure-config'
 import * as model from '../lib/models'
 import VoltageCurrent from './figures/VoltageCurrent.vue'
@@ -24,11 +26,37 @@ const figures = {
 const cfg = configs[props.kind]
 const graph = figures[props.kind as keyof typeof figures]
 const values = reactive(Object.fromEntries(cfg.fields.map(field => [field.key, field.value])))
+const onOperation = useData().page.value.relativePath.startsWith('operations/')
+const op = useOperation()
+const binding: Record<string, Param> = {
+  i: 'current',
+  us: 'dwell',
+  overlap: 'overlapX',
+  oy: 'overlapY',
+  comp: 'betaA',
+  h: 'height',
+  v: 'voltage',
+}
+if (onOperation)
+  for (const [key, param] of Object.entries(binding)) {
+    if (!(key in values)) continue
+    const cell = op.numeric(param)
+    Object.defineProperty(values, key, {
+      get: () => cell.value,
+      set: (v: number) => {
+        cell.value = v
+      },
+      enumerable: true,
+      configurable: true,
+    })
+  }
+const invalidField=computed(()=>cfg.fields.find(field=>!Number.isFinite(values[field.key])||values[field.key]<field.min||values[field.key]>field.max))
 const fixedDose = ref(false)
 const format = (value: number) => value.toLocaleString('en-US', { maximumSignificantDigits: 5 })
 const currentPresets = [1, 10, 100, 1000, 10000, 30000]
 const tiltPresets = [0, 52]
 const results = computed(() => {
+  if(invalidField.value)return [invalidField.value.label+' 超出本教学图输入范围']
   const { v, i, bias, tilt, sigma, tail, time, h, angle, comp, us, passes, d, overlap, oy, layer } = values
   switch (props.kind) {
     case 'voltage': {
@@ -69,6 +97,7 @@ const results = computed(() => {
 <template>
   <figure class="science-lab textbook-figure" :data-lab="kind" :aria-label="cfg.title">
     <div class="lab-workspace">
+      <button v-if="onOperation && cfg.fields.some(f => f.key in binding)" @click="op.toggle">{{ op.linked.value ? '共享操作参数 · 解除联动' : '独立算例 · 恢复联动' }}</button>
       <div class="lab-controls">
         <label v-for="field in cfg.fields" :key="field.key">
           <span>{{ field.label }} <strong>{{ values[field.key] }}</strong></span>
@@ -87,7 +116,7 @@ const results = computed(() => {
       </div>
       <output aria-live="polite" class="lab-result"><span v-for="result in results" :key="result">{{ result }}</span></output>
     </div>
-    <component :is="graph" :v="values" :fixed-dose="fixedDose" />
+    <component v-if="!invalidField" :is="graph" :v="values" :fixed-dose="fixedDose" />
     <figcaption class="figure-caption">
       <strong><span v-if="figure" class="figure-number">图 {{ figure }} · </span>{{ cfg.title }}</strong>
       <span>{{ cfg.note }}</span>

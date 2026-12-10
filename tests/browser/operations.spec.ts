@@ -36,22 +36,18 @@ test('same-page personal recipe survives reload, export and atomic restore', asy
   await page.evaluate(() => localStorage.clear())
   await page.reload()
   await note.locator('summary').click()
-  await note
-    .locator('input[type=file]')
-    .setInputFiles({
-      name: '恢复.csv',
-      mimeType: 'text/csv',
-      buffer: await (await import('node:fs/promises')).readFile(path!),
-    })
+  await note.locator('input[type=file]').setInputFiles({
+    name: '恢复.csv',
+    mimeType: 'text/csv',
+    buffer: await (await import('node:fs/promises')).readFile(path!),
+  })
   await note.getByRole('button', { name: '确认合并 1 条' }).click()
   await expect(note.getByRole('button', { name: '个人 ROI' })).toBeVisible()
-  await note
-    .locator('input[type=file]')
-    .setInputFiles({
-      name: '坏.json',
-      mimeType: 'application/json',
-      buffer: Buffer.from('{}'),
-    })
+  await note.locator('input[type=file]').setInputFiles({
+    name: '坏.json',
+    mimeType: 'application/json',
+    buffer: Buffer.from('{}'),
+  })
   await expect(note.getByRole('status')).toContainText('版本')
   await expect(note.getByRole('button', { name: '个人 ROI' })).toBeVisible()
 })
@@ -68,6 +64,15 @@ test('material multiplier can be revised and reused in a different chapter', asy
   await page.goto('./operations/tem#fine-z')
   lab = page.getByRole('region', { name: '材料倍率' }).last()
   await lab.getByLabel('实际材料').selectOption('Diamond')
+  await expect(lab.getByLabel('材料 K (µm³/nC)', { exact: true })).toHaveValue(
+    '',
+  )
+  const mine = lab
+    .getByRole('row')
+    .filter({ hasText: '个人记录' })
+    .filter({ hasText: 'Diamond' })
+  await mine.getByRole('button', { name: '选用' }).click()
+  await lab.getByRole('button', { name: '确认采用此 K' }).click()
   await expect(lab.locator('dl')).toContainText('30 µm')
   await expect(lab.getByLabel('来源与条件')).toHaveValue('晶片 A 的测试坑')
 })

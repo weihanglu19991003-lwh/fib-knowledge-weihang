@@ -1,5 +1,7 @@
 # 异质界面与特殊材料
 
+<CurrentOperation stage="异质界面与特殊材料" />
+
 ## 面内剂量补偿 {#compensation}
 
 SiC–AlN、SiC–Diamond 的同一图形可能跨越不同溅射效率、晶向和导电条件。先在同批次的单相区标定 $K=\Delta V/Q$，再判断界面附近是否也能沿用。相同面积、电流与目标深度时 $t_A/t_B=K_B/K_A$。例如一侧有效 K 是另一侧的两倍，则达到同一深度所需时间减半。对等面积采样点，$t(x,y)=p_xp_y z/(KI)$；像素边界处的束尾会把剂量扩散到邻相。[NPL 图 21](../references.md#npl143) · [帘幕与离子入射方向](../references.md#ishitani)
@@ -12,4 +14,5 @@ SiC–AlN、SiC–Diamond 的同一图形可能跨越不同溅射效率、晶向
 
 Cryo-FIB 可用于需要低温保持的材料。新条件会改变导热边界、污染和再沉积状态。把样品温度、冷台与夹具、转移历史作为独立的标定条件；室温下的 K 与分段时间需重新测量。[材料与束源选择](../modules/09-materials.md)
 
+<QuickReference />
 <Notebook stage="异质材料加工" />

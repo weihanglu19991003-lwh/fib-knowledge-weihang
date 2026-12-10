@@ -1,5 +1,7 @@
 # 设备准备、共心与束心检查
 
+<CurrentOperation stage="设备准备、共心与束心检查" />
+
 ## 同一目标在两个视角中的位置 {#geometry}
 
 WD 描述电子光学的聚焦工作距离，Stage Z 是台面轴位置。表面装载高度未知时，两者没有固定的一一对应。Sequence M 的 Stage menu 用 Link Z to FWD 把正确聚焦的表面与台坐标关联。倾转中目标保持在附近，是共心高度的检验；两个束在选定位置命中同一点，是 coincidence 的检验。样品安装歪斜时，两项误差会同时出现。先以可复认特征区分偏离方向，再依授权流程处理。下图为教学几何，实际可达倾角还取决于样品、夹具、针与极靴间隙。[Helios 手册，Stage menu](../references.md#manual-m) · [西湖 UX](../references.md#westlake-ux)
