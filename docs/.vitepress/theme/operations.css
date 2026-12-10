@@ -228,3 +228,14 @@
 .knowledge-plate svg .beam.inactive { opacity:.25; }
 .detector-section .detector-node { opacity:.78 !important; }
 .detector-section .detector-node.active { opacity:1 !important; }
+.knowledge-plate svg .pattern-cover { fill:var(--fib-cap); stroke:var(--fib-ion); stroke-width:1.1; }
+.knowledge-plate svg .pattern-floor { fill:var(--fib-shell); stroke:var(--fib-ink); stroke-width:.75; }
+.knowledge-plate svg .section-wall { fill:var(--fib-material); stroke:var(--fib-ink); stroke-width:1.15; }
+.knowledge-plate svg .machining-zone { fill:var(--fib-damage); stroke:var(--fib-ion); stroke-width:1; }
+.technical-panels { grid-template-columns:repeat(3,minmax(0,1fr)); }
+@media(max-width:760px){.technical-panels {grid-template-columns:1fr}.technical-panels svg{max-width:465px;margin:auto !important}}
+.knowledge-plate svg.mechanism-section { max-width:720px; }
+@media(max-width:540px){.mechanism-section text.small {font-size:18px!important}.mechanism-section text.strong{font-size:22px!important}}
+.knowledge-plate svg .segment-label { font-weight:650; paint-order:stroke; stroke:var(--fib-paper); stroke-width:2.5px; }
+.knowledge-plate .plan-view svg.stage-map { max-width:560px; margin:auto; }
+.knowledge-plate .plan-view svg.detector-segments { max-width:345px; }

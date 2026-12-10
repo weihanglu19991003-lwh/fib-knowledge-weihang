@@ -1,15 +1,34 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
-const props = defineProps<{ kind: 'electron' | 'ion' | 'current' | 'lens' }>()
+defineProps<{ kind: 'electron' | 'ion' | 'current' | 'lens' }>()
 const equal = ref(false)
 const layers = [
   { name: '低入射能', width: 44, depth: 67 },
   { name: '高入射能', width: 79, depth: 121 },
 ]
 const currents = computed(() => [
-  { pa: 20, t: 10 },
-  { pa: 100, t: equal.value ? 2 : 10 },
+  { pa: 20, t: 10, core: 12, tail: 46, tailFraction: 0.09 },
+  { pa: 100, t: equal.value ? 2 : 10, core: 27, tail: 81, tailFraction: 0.16 },
 ])
+type Profile = (typeof currents.value)[number]
+function profilePath(c: Profile, part: 'total' | 'tail') {
+  return Array.from({ length: 129 }, (_, i) => {
+    const x = (i - 64) * 2
+    const gaussian = (sigma: number) =>
+      Math.exp(-0.5 * (x / sigma) ** 2) / (Math.sqrt(2 * Math.PI) * sigma)
+    const core = (1 - c.tailFraction) * gaussian(c.core)
+    const tail = c.tailFraction * gaussian(c.tail)
+    const intensity = c.pa * (part === 'tail' ? tail : core + tail)
+    return (
+      (i ? 'L' : 'M') + (57 + i * 2) + ' ' + (203 - 88 * intensity).toFixed(2)
+    )
+  }).join(' ')
+}
+const lensModes = [
+  { name: 'Field-Free', use: '宽视场找样与表面巡查', label: '侧向 ETD' },
+  { name: 'Immersion / UHR', use: '高分辨表面观察', label: '轴向 TLD' },
+  { name: 'EDX', use: '测谱与元素分布', label: 'EDS 窗口' },
+]
 </script>
 <template>
   <figure class="knowledge-plate beam-figure" :data-beam="kind">
@@ -138,91 +157,132 @@ const currents = computed(() => [
       </div>
       <div class="beam-panels">
         <svg
-          v-for="(c, i) in currents"
+          v-for="c in currents"
           :key="c.pa"
-          viewBox="0 0 300 206"
+          viewBox="0 0 354 322"
           class="scientific-svg"
           role="img"
-          :aria-label="c.pa + ' pA 的束斑与曝光量'"
+          :aria-label="c.pa + ' pA 束宽、尾部与曝光电荷'"
         >
-          <text x="17" y="29" class="strong">{{ c.pa }} pA · {{ c.t }} s</text>
-          <path d="M25 110h250" class="dimension" />
+          <text x="21" y="31" class="strong">{{ c.pa }} pA · {{ c.t }} s</text>
+          <text x="22" y="60" class="small">线剖面电流密度 (pA/nm)</text>
           <path
-            :d="
-              i
-                ? 'M25 109Q75 107 108 92T150 56Q173 58 192 92T275 109'
-                : 'M25 109Q103 109 128 103Q144 96 148 55Q150 48 152 55Q156 96 172 103Q200 110 275 109'
-            "
-            class="ion curve"
+            d="M57 71v132h256 M57 159h256m-256-44h256m-256-44h256M185 71v132"
+            class="grid-line"
           />
-          <path
-            :d="i ? 'M33 106Q96 79 150 74T267 106' : 'M83 108Q151 95 216 108'"
-            class="bse dashed"
-          />
-          <text x="170" y="71" class="small">宽尾部</text>
-          <rect x="25" y="138" width="250" height="13" rx="4" class="cavity" />
+          <path d="M57 71v132h256" class="dimension" />
+          <text
+            v-for="n in [0, 0.5, 1, 1.5]"
+            :key="n"
+            x="51"
+            :y="207 - 88 * n"
+            class="small"
+            text-anchor="end"
+          >
+            {{ n }}
+          </text>
+          <path :d="profilePath(c, 'total')" class="ion curve" />
+          <path :d="profilePath(c, 'tail')" class="bse dashed" />
+          <text x="58" y="226" class="small">−128</text>
+          <text x="182" y="226" class="small">0</text>
+          <text x="290" y="226" class="small">128</text>
+          <text x="150" y="247" class="small">离束轴距离 (nm)</text>
+          <rect x="57" y="264" width="256" height="12" rx="4" class="cavity" />
           <rect
-            x="25"
-            y="138"
-            :width="(c.pa * c.t) / 4"
-            height="13"
+            x="57"
+            y="264"
+            :width="(256 * c.pa * c.t) / 1000"
+            height="12"
             rx="4"
             class="dose-meter"
           />
-          <text x="25" y="178">{{ ((c.pa * c.t) / 1000).toFixed(2) }} nC</text>
+          <text x="57" y="300" class="small">
+            总电荷 {{ ((c.pa * c.t) / 1000).toFixed(2) }} nC
+          </text>
         </svg>
       </div>
       <figcaption>
-        曲线为相对强度示意，条长为总电荷。采用同电荷时长后，宽尾与边界仍可不同。
+        橙线为总分布，蓝紫虚线为宽尾。纵轴共用同一尺度。两档使用不同的假设束宽和尾部份额；曲线积分等于设定电流，条长编码总电荷。
       </figcaption>
     </template>
     <template v-else>
       <div class="beam-panels lens-panels">
         <svg
-          v-for="(name, i) in ['Field-Free', 'Immersion / UHR', 'EDX']"
-          :key="name"
-          viewBox="0 0 260 218"
+          v-for="(m, i) in lensModes"
+          :key="m.name"
+          viewBox="0 0 280 285"
           class="scientific-svg"
           role="img"
-          :aria-label="name + ' 磁场及信号路径'"
+          :aria-label="m.name + ' 磁场及信号路径'"
         >
-          <text x="15" y="28" class="strong">{{ name }}</text>
+          <defs>
+            <marker
+              :id="'lens-direction-' + i"
+              viewBox="0 0 10 10"
+              markerWidth="7"
+              markerHeight="7"
+              refX="8"
+              refY="5"
+              orient="auto"
+            >
+              <path d="M0 0l10 5-10 5 2-5Z" fill="context-stroke" />
+            </marker>
+          </defs>
+          <text x="16" y="28" class="strong">{{ m.name }}</text>
           <path
-            d="M79 54h94v49l-17 23H96l-17-23Z M32 165l61-13 123 13-61 15Z"
+            d="M72 61h136v27l-14 11v32l-21 24h-65l-21-24V99L72 88Z"
+            class="shell"
+          />
+          <path d="M109 61h61v48l-13 27v15h-34v-15l-14-27Z" class="cavity" />
+          <path d="M87 108h25m57 0h25m-83 31h16m26 0h18" class="annotation" />
+          <path d="M119 75h12v11h-12m30-11h12v11h-12Z" class="sensor" />
+          <path
+            d="M52 221l58-16 107 16-60 16Z M52 221v11l105 16 60-16v-11"
             class="material"
           />
           <path
-            v-if="i"
-            :d="
-              i === 1
-                ? 'M102 124C73 148 97 174 127 161M153 124C192 146 164 174 127 161'
-                : 'M113 125Q105 147 126 159M141 125Q149 145 126 159'
-            "
+            v-if="i === 1"
+            d="M108 152Q72 185 122 212Q130 219 135 216M172 152Q207 181 160 213Q150 221 145 216M120 155Q98 181 131 205M160 155Q182 181 150 205"
             class="sem field"
           />
-          <path d="M127 53v105" class="sem beam" />
+          <path
+            v-if="i === 2"
+            d="M120 151q-18 20 6 34m34-34q18 20-6 34"
+            class="sem field"
+          />
+          <path d="M140 64v151" class="sem beam" />
+          <path
+            v-if="i === 0"
+            d="M225 165h38v14h-38Z M228 164v16"
+            class="sensor"
+          />
+          <path v-if="i === 2" d="M226 151l23-16 12 15-24 15Z" class="sensor" />
           <path
             :d="
               i === 1
-                ? 'M128 158Q102 130 129 100V68'
+                ? 'M140 215Q122 196 139 178Q150 157 139 131L128 86'
                 : i === 2
-                  ? 'M129 158Q153 137 143 108'
-                  : 'M129 158Q172 129 217 119'
+                  ? 'M140 215Q188 172 158 128'
+                  : 'M140 215Q199 177 226 172'
             "
             :class="[i === 2 ? 'bse' : 'se', 'signal-path']"
+            :marker-end="'url(#lens-direction-' + i + ')'"
           />
-          <path v-if="i === 2" d="M126 158l94-49" class="ion dashed" />
-          <text x="16" y="202" class="small">
-            {{
-              ['侧向收集 · 巡查', '轴向导引 · 细节', '背散射电子与 X 射线分流'][
-                i
-              ]
-            }}
+          <path
+            v-if="i === 2"
+            d="M140 215l92-57"
+            class="ion dashed"
+            :marker-end="'url(#lens-direction-' + i + ')'"
+          />
+          <text :x="i === 1 ? 178 : 197" :y="i === 1 ? 82 : 135" class="small">
+            {{ m.label }}
           </text>
+          <text x="16" y="272" class="small">{{ m.use }}</text>
         </svg>
       </div>
       <figcaption>
-        磁场和路径是定性比较。EDX 用于分析时仍需按谱线选择入射能。
+        蓝色虚线表示物镜边缘场的示意范围。青绿为 SE，蓝紫为 BSE，橙色虚线为 X
+        射线。三个视图使用相同的物镜与样品空间参照。
       </figcaption>
     </template>
   </figure>

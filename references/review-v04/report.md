@@ -31,6 +31,12 @@
 - [TLD BSE 偏压路径](mobile-TLD-BSE.png)
 - [同总电荷的电流和束斑比较](desktop-equal-charge.png)
 - [Rectangle、RCS 与 CCS](desktop-patterns.png)
+- [CBS 同心分区](desktop-CBS.png)
+- [光阑及边缘聚焦](desktop-aperture.png)
+- [溅射物逸出及再沉积](desktop-redeposition.png)
+- [三种 SEM Mode 的场区与信号](desktop-lens.png)
+
+[九项重绘总览](reworked-figures.jpg)
 
 首轮总览的倾斜柱轮廓和引线重叠。改用同轴旋转的双柱剖面，柱内标签用同行短线，腔内附件靠近硬件贴标，并只绘制选中模式的轨迹。检查 1440 px 桌面与 390 px 手机，同步浏览暗色模式和展开的分区、腔体视图；画面缩放后仍以实体标签与读数为准。
 

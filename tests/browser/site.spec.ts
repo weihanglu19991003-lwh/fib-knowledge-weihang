@@ -237,7 +237,7 @@ test('all chapter figures, MathJax, CSS dark theme and viewport bounds', async (
             width === 0 ||
             (left >= 0 &&
               right <= innerWidth &&
-              width >= (element.closest('.lens-panels') ? 175 : 215))
+              width >= (element.closest('.lens-panels,.technical-panels') ? 175 : 215))
           )
         }),
       )

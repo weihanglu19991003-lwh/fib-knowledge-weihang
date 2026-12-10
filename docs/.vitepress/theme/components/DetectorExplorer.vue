@@ -328,25 +328,40 @@ function toggle(i: number) {
     <details class="plan-view">
       <summary>腔体俯视与本机 Stage Map 对照</summary>
       <svg
-        viewBox="0 0 430 260"
-        class="scientific-svg"
+        viewBox="0 0 470 295"
+        class="scientific-svg stage-map"
         role="img"
-        aria-label="腔门与 ETD 相对，ICE 靠离子柱，CCD 在另一角"
+        aria-label="腔门与 ETD 相对，ICE 邻近离子柱，CCD 位于参考右上侧"
       >
-        <path class="chamber" d="M52 62l49-40h191l68 50v143H52Z" />
-        <ellipse cx="210" cy="132" rx="99" ry="71" class="material" />
-        <path d="M52 87v102m12-1h-15M185 132h50m-25-25v50" class="dimension" />
         <path
-          d="M104 47l16-13 28 31-17 13Z M337 104h25v45h-25Z M307 44l16 12-19 23-14-14Z"
-          class="shell"
+          class="chamber"
+          d="M70 86Q75 39 129 35H343q53 8 58 58v115q-7 48-56 49H125q-47-4-55-47Z"
         />
-        <text x="23" y="221">腔门</text>
-        <text x="72" y="37">ICE</text>
-        <text x="367" y="133">ETD</text>
-        <text x="334" y="65">CCD</text>
-        <text x="178" y="187">样品台区域</text>
-        <path d="M136 63l40 34m161 30-40 1m9-58-22 29" class="guide-line" />
-        <text x="34" y="245">以手册地图为参考，实机方位由导航叠层核对。</text>
+        <path
+          class="shell"
+          d="M73 101H56v97h17m325-101h16v105h-16M111 37l9-17h45l10 16"
+        />
+        <path class="cavity" d="M76 110H64v79h12Z" />
+        <ellipse cx="233" cy="154" rx="100" ry="75" class="material" />
+        <ellipse cx="233" cy="154" rx="86" ry="63" class="annotation" />
+        <path d="M165 154h136m-68-50v100" class="guide-line" />
+        <path d="M226 149h14v10h-14Z" class="cap-material" />
+        <text x="180" y="187" class="small">承样台</text>
+        <text x="249" y="144" class="small">装样区域</text>
+        <text x="22" y="158" class="small">腔门</text>
+        <g transform="translate(142 76) rotate(40)">
+          <path d="M-22-12h41v24h-41Z M19-7h19V7H19Z" class="shell" />
+          <path d="M33-7v14" class="annotation" />
+        </g>
+        <path d="M341 62h29v19h-29Zm29 4h13v11h-13Z" class="shell" />
+        <path d="M357 134h35v27h-35Zm-5-1v28m4-27v27" class="shell" />
+        <text x="104" y="68" class="strong">ICE</text>
+        <text x="363" y="53" class="strong">CCD</text>
+        <text x="347" y="189" class="strong">ETD</text>
+        <path d="M125 261h211" class="annotation" />
+        <text x="117" y="283" class="small">
+          参考方位 · 以本机 Stage Location Overlay 核对
+        </text>
       </svg>
     </details>
     <details class="plan-view">
@@ -378,32 +393,64 @@ function toggle(i: number) {
           </button>
         </div>
         <svg
-          viewBox="0 0 210 210"
-          class="scientific-svg"
+          viewBox="0 0 330 328"
+          class="scientific-svg detector-segments"
           role="img"
           :aria-label="insert + ' 分区正视图'"
         >
-          <g v-if="insert === 'ABS'" transform="translate(105 105)">
+          <path d="M18 148h44v28H18Z M268 146h50v32h-50Z" class="shell" />
+          <circle cx="165" cy="162" r="111" class="shell" />
+          <circle cx="165" cy="162" r="103" class="cavity" />
+          <g v-if="insert === 'ABS'" transform="translate(165 162)">
             <path
               v-for="(s, i) in segments"
               :key="i"
               :class="'zone state-' + (s + 1)"
-              d="M4-82A82 82 0 0 1 82-4H20A20 20 0 0 0 4-20Z"
+              d="M4-94A94 94 0 0 1 94-4H22A22 22 0 0 0 4-22Z"
               :transform="'rotate(' + 90 * i + ')'"
+              stroke="var(--fib-ink)"
+              stroke-width=".8"
             />
+            <text
+              v-for="(s, i) in segments"
+              :key="'label-' + i"
+              :x="[43, 43, -44, -44][i]"
+              :y="[-39, 51, 51, -39][i]"
+              text-anchor="middle"
+              class="segment-label"
+            >
+              {{ i + 1 }} {{ s === 1 ? '＋' : s === -1 ? '−' : '○' }}
+            </text>
           </g>
-          <circle
-            v-else
-            v-for="(s, i) in segments"
-            :key="i"
-            cx="105"
-            cy="105"
-            :r="25 + i * 17"
-            fill="none"
-            stroke-width="13"
-            :class="'ring state-' + (s + 1)"
-          />
-          <circle cx="105" cy="105" r="10" class="cavity" />
+          <g v-else>
+            <circle
+              v-for="(s, i) in segments"
+              :key="i"
+              cx="165"
+              cy="162"
+              :r="30 + i * 19"
+              fill="none"
+              stroke-width="16"
+              :class="'ring state-' + (s + 1)"
+            />
+            <text
+              v-for="(s, i) in segments"
+              :key="'label-' + i"
+              :x="165 + 2 * (i % 2)"
+              :y="137 - 19 * i"
+              text-anchor="middle"
+              class="segment-label"
+            >
+              {{ i + 1 }} {{ s === 1 ? '＋' : s === -1 ? '−' : '○' }}
+            </text>
+          </g>
+          <circle cx="165" cy="162" r="15" class="cavity" />
+          <path d="M165 154v16m-8-8h16M165 274v13h37" class="annotation" />
+          <text x="205" y="294" class="small">分段二极管</text>
+          <text x="138" y="311" class="small">中心通束孔</text>
+          <text x="22" y="30" class="strong">
+            {{ insert }} · {{ insert === 'ABS' ? '方位分区' : '同心分区' }}
+          </text>
         </svg>
       </div>
     </details>
