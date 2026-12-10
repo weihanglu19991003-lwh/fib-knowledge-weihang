@@ -177,7 +177,8 @@ const workflow = [
         :class="d[3]"
       />
       <text x="12" y="160" class="small">
-        {{ d[2] }} · {{ i === 7 ? '透射信号分区' : '定性轨迹，场与偏压影响收集' }}
+        {{ d[2] }} ·
+        {{ i === 7 ? '透射信号分区' : '定性轨迹，场与偏压影响收集' }}
       </text>
     </svg>
     <svg
@@ -214,58 +215,103 @@ const workflow = [
     <svg
       v-else
       v-for="(title, i) in workflow"
-      viewBox="0 0 230 152"
+      :key="title"
+      viewBox="0 0 318 230"
       class="scientific-svg"
       role="img"
       :aria-label="title"
     >
-      <text x="13" y="24" class="panel-title">{{ title }}</text>
+      <text x="16" y="29" class="panel-title">{{ title }}</text>
       <g v-if="i < 2">
-        <path
-          d="M27 84l64-35 99 24-62 37Z M27 84l101 26v24L27 109Z M128 110l62-37v24l-62 37Z"
-          class="material"
-        />
-        <path d="M75 78l24-13 46 10-23 15Z" class="cap-material" />
+        <path d="M32 113l86-50 157 34-83 55Z" class="cavity" />
+        <path d="M32 113l160 39v40L32 153Z" class="material" />
+        <path d="M192 152l83-55v39l-83 56Z" class="shell" />
         <path
           v-if="i === 1"
-          d="M55 84l14-8 47 12-15 9Z M108 61l13-7 43 10-12 8Z"
-          class="column-body"
+          d="M72 111l24-14 116 25-22 16Z M129 85l18-11 111 23-17 12Z"
+          class="tem-trench"
         />
+        <path
+          v-if="i === 1"
+          d="M96 97l116 25-7 5-116-25ZM147 74l111 23-6 5-111-24Z"
+          class="material"
+        />
+        <path d="M112 106l30-17 93 20-29 19Z" class="cap-material" />
+        <path d="M144 107l32-7 19 4-31 7Z" class="electron-cloud" />
+        <path
+          :d="
+            i === 0
+              ? 'M242 59l-42 24-19 17 24-13 42-22Z'
+              : 'M101 61l23 44m-7-5 7 5v-8'
+          "
+          :class="i === 0 ? 'cap-material' : 'ion'"
+        />
+        <path d="M181 113l62 46h43" class="annotation" />
+        <text x="247" y="174" class="small">ROI</text>
       </g>
       <g v-else>
         <path
-          v-if="i > 2"
-          d="M18 114l20-12v16l16 4V66l16-6v60l14 3v-8l14-3v22l-26 9-55-14Z"
+          v-if="i >= 3"
+          d="M35 160l26-14 20 6v-42l18-8v50l28 9 27-8v15l-46 18-73-16Z"
           class="cap-material"
         />
         <path
           :d="
             i === 2
-              ? 'M75 76l80-26 11 6-79 27Z M75 76l12 7v45l-12-7Z M87 83l79-27v44l-79 28Z'
-              : 'M66 84l94-29 5 3-94 30Z M66 84l5 4v42l-5-5Z M71 88l94-30v42l-94 30Z'
+              ? 'M93 101l141-30 15 9-143 34Z M93 101l13 13v58l-13-12Z M106 114l143-34v58l-143 34Z'
+              : 'M89 113l148-36 7 5-148 36Z M89 113l7 5v61l-7-6Z M96 118l148-36v61l-148 36Z'
           "
           class="material"
         />
         <path
-          d="M75 76l80-26 11 6-79 27Z"
-          v-if="i === 2"
+          :d="
+            i === 2
+              ? 'M93 101l141-30 15 9-143 34Z'
+              : 'M89 113l148-36 7 5-148 36Z'
+          "
           class="cap-material"
         />
-        <path d="M66 84l94-29 5 3-94 30Z" v-else class="cap-material" />
-        <path v-if="i === 2" d="M12 43l51 24 20 14-22-8Z" class="column-body" />
-        <path v-if="i >= 3" d="M66 84l9 1 2 34-10 5Z" class="damage-fill" />
         <path
-          v-if="i === 4"
-          d="M93 85l52-16v26l-51 16Z"
-          class="electron-cloud"
+          v-if="i === 2"
+          d="M24 54l53 22 31 25-45-15-44-23Z"
+          class="shell"
         />
-        <path v-if="i === 4" d="M180 42l-30 33m7-3-7 3 2-8" class="ion" />
+        <path
+          v-if="i === 2"
+          d="M98 113q6-12 13-7l3 14-13 7Z"
+          class="damage-fill"
+        />
+        <path v-if="i === 2" d="M113 121l44-13h28" class="annotation" />
+        <text v-if="i === 2" x="186" y="111" class="small">焊接点</text>
+        <path
+          v-if="i >= 3"
+          d="M91 116l13-5 5 50-8 14-10-7Z"
+          class="damage-fill"
+        />
         <path
           v-if="i === 3"
-          d="M176 42l-20 27m4-1-4 1 1-5 M114 44l13 22m-4-2 4 2-1-4"
+          d="M217 54l-20 40m1-9-1 9 7-5 M141 63l8 42m-5-7 5 7 2-9"
           class="ion"
         />
+        <path
+          v-if="i === 4"
+          d="M141 126l75-20v32l-75 20Z"
+          class="electron-cloud"
+        />
+        <path v-if="i === 4" d="M260 64l-41 41m10-3-10 3 2-9" class="ion" />
+        <text v-if="i === 4" x="197" y="176" class="small">电子透明区</text>
       </g>
+      <text x="16" y="214" class="small">
+        {{
+          [
+            '沉积层应跨过目标边界',
+            '双槽暴露侧壁，保留连接',
+            '先焊接，再切断剩余支撑',
+            '用两侧路径逐步缩小厚度',
+            '优先去掉前序受损表层',
+          ][i]
+        }}
+      </text>
     </svg>
   </div>
 </template>

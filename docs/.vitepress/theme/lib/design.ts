@@ -16,7 +16,7 @@ export type Design = {
 export type Point = { x: number; y: number; gate: boolean; us: number }
 type XY = { x: number; y: number }
 // Flatten only the M/H/V/A/Q/Z vocabulary produced by our two closed contour generators.
-function flatten(path: string): XY[] {
+export function flatten(path: string): XY[] {
   const tokens = path.match(/[A-Z]|[-+]?(?:\d*\.\d+|\d+)(?:e[+-]?\d+)?/gi)!
   let i = 0
   const n = () => Number(tokens[i++]),

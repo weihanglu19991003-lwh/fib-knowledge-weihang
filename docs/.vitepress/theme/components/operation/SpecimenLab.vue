@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
+import { flatten } from '../../lib/design'
 import { bridgeGeometry, pillar } from '../../lib/specimens'
 import { numberText as f } from '../../lib/operations'
 import DesignExport from './DesignExport.vue'
@@ -82,6 +83,43 @@ const shape = computed(() => {
   } catch (e) {
     return { message: (e as Error).message }
   }
+})
+const relief = computed(() => {
+  const s = shape.value
+  if (!s.d) return []
+  const paths = cup ? [s.armPath!, s.d.path] : [s.d.path]
+  const dx = 0.65 * v.h,
+    dy = 0.55 * v.h
+  return paths.map((path) => {
+    const outline = flatten(path)
+    return outline
+      .slice(1)
+      .flatMap((q, i) => {
+        const p = outline[i]
+        const facing = (q.x - p.x) * dy - (q.y - p.y) * dx
+        if (facing >= 0) return []
+        return [
+          'M' +
+            p.x +
+            ' ' +
+            p.y +
+            'L' +
+            q.x +
+            ' ' +
+            q.y +
+            'l' +
+            dx +
+            ' ' +
+            dy +
+            'L' +
+            (p.x + dx) +
+            ' ' +
+            (p.y + dy) +
+            'Z',
+        ]
+      })
+      .join(' ')
+  })
 })
 </script>
 <template>
@@ -209,19 +247,22 @@ const shape = computed(() => {
               ')'
             "
           >
-            <g
-              v-for="layer in view === '轴测' ? [1, 0.75, 0.5, 0.25, 0] : [0]"
-              :transform="
-                'translate(' +
-                layer * v.h * 0.65 +
-                ' ' +
-                layer * v.h * 0.55 +
-                ')'
-              "
-            >
-              <path v-if="cup" :d="shape.armPath" class="material" />
-              <path :d="shape.d.path" class="material" />
+            <g v-if="view === '轴测'">
+              <g
+                :transform="'translate(' + v.h * 0.65 + ' ' + v.h * 0.55 + ')'"
+              >
+                <path v-if="cup" :d="shape.armPath" class="material" />
+                <path :d="shape.d.path" class="material" />
+              </g>
+              <path
+                v-for="(side, i) in relief"
+                :key="i"
+                :d="side"
+                class="specimen-side"
+              />
             </g>
+            <path v-if="cup" :d="shape.armPath" class="material" />
+            <path :d="shape.d.path" class="material" />
             <path
               :d="shape.d.path"
               fill="none"

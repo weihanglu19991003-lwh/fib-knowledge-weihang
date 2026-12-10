@@ -84,6 +84,8 @@ test('two-region milling conserves charge and removes equal compensated depth', 
     b = interfaceDose(0.2, 0.1, 10, 1, 0.5, 100, true)
   near(a.hB, 0.5)
   near(b.hB, 1)
+  const rounded = interfaceDose(0.27, 0.1, 10, 5, 0.5, 80, true)
+  assert.equal(rounded.hA - rounded.hB, 0)
   near(b.charge, 75)
   near(b.time, 750)
   near(b.qB / b.qA, 2)

@@ -26,7 +26,7 @@
 
 在稳定边缘上缓慢穿过焦点。**全方向一起变虚**，优先改 Focus。**一点焦前呈横向拉长、焦后呈纵向拉长**，优先消像散。**边缘在调焦时整体移动**，检查 Lens Alignment 或离子 Quad Steering；先用固定标记排除台漂。Beam Shift 用于平移视野内靶点，调整后仍需核对束心与像差。可在操作章的[穿焦图](../operations/preparation.md#alignment)直接比较这三种表现。[Sequence M，Table 3-25](../references.md#manual-m)
 
-<SciencePlate kind="spots" number="3.3" />
+<FocusLab />
 
 二维轴对称展宽模型保持积分电流 $I$，假设样品面束宽为 $\sigma$：
 

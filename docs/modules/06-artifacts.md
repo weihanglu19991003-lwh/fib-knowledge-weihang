@@ -12,8 +12,6 @@
 | 同相晶粒换方向后去除深度变 | 对照晶向或在未加工区观察同晶粒 | 分开设计取向对照和去除率试坑，避免把一次亮暗直接当产额。 |
 | 末端 TEM 出现非晶层，或成分表征见 Ga | 用结构和成分信号分别测量 | 留余量给低能扫掠。常规 SEM 对比难单独证明非晶化或注入。 |
 
-<SciencePlate kind="defects" number="6.1" />
-
 <SciencePlate kind="curtains" number="6.2" />
 
 <MillingMechanism kind="redeposition" />

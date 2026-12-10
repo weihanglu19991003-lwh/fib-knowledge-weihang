@@ -286,8 +286,8 @@ function toggle(i: number) {
       />
       <path d="M39 471h22m153 0h22m155 0h22" class="annotation" />
       <text x="68" y="477" class="small">入射束沿柱轴</text>
-      <text x="243" y="477" class="small">彩色箭头 · 当前信号</text>
-      <text x="420" y="477" class="small">柱内元件按功能示意</text>
+      <text x="243" y="477" class="small">信号箭头</text>
+      <text x="420" y="477" class="small">柱内功能示意</text>
     </svg>
     <div class="detector-reading" aria-live="polite">
       <div>
