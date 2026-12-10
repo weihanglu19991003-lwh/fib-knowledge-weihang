@@ -1,44 +1,38 @@
 ---
 layout: doc
-title: 开始学习
+title: 学习路线
 ---
-<span class="kicker">PERSONAL RESEARCH NOTEBOOK / V0.1</span>
 
 # 从束流参数，理解微纳加工。
 
-面向 **Helios 5 CX / UX** 的个人 FIB 学习知识库。以中文解释概念，保留英文术语，用公式与交互式 SVG 建立参数和物理机制之间的联系。
+面向 **Helios 5 CX / UX** 的 FIB 交互教材。章节中可以直接操作科学图解，用定性机制或明确假设的数值模型理解一次调参会改变什么。
 
-**本版本为重建初版。** 当前仓库原先仅有 README，未提供原始 ZIP；没有恢复或覆盖历史网站代码。
+## 按上机流程查阅
 
-## 开始一条学习路径
+| 操作阶段 | 在本页可以做什么 |
+| --- | --- |
+| [SEM / FIB 成像](./operations/imaging.md) | 比较找样条件、驻留、视场与累计剂量 |
+| [设备准备与对准](./operations/preparation.md) | 判断离共心、焦点、像散与投影长度 |
+| [基础加工与标定](./operations/milling.md) | 核对 RID、步长、材料 K 和 Z Size |
+| [TEM 薄片制备](./operations/tem.md#fine) | 从定位到低压清理，在精减薄时计算电荷、热曲线与补偿角 |
+| [微纳力学样品](./operations/mechanics.md) | 设计柱、狗骨或一体式 PTP，比较加工余量 |
+| [异质材料](./operations/interfaces.md) | 比较两相界面的台阶与局部驻留 |
+| [可编程加工](./operations/programming.md) | 逐点播放扫描路径，检查离线文件 |
+| [资料与个人经验](./operations/records.md) | 保存、比较与备份本机配方 |
 
-1. [区分电压与电流](./modules/01-fundamentals.md)：理解单粒子能量、粒子通量与束流功率。
-2. [打开交互实验室](./labs.md)：调整参数，对照理想模型和定性图解。
-3. [确认资料与边界](./references.md)：判断结论来自物理定义、文献、厂商还是实验室 SOP。
+## 从你手头的问题出发
 
-## 知识体系
+| 我想理解 | 建议阅读顺序 |
+| --- | --- |
+| 电压和电流应分别看什么？ | [双束与基本量](./modules/01-fundamentals.md#voltage-current) → [SEM 取像](./modules/02-imaging.md#sem-settings) |
+| 为什么换档后图像变了？ | [光阑与束斑](./modules/03-optics.md#aperture-lens) → [探测器与模式](./modules/02-imaging.md#detector-modes) |
+| 如何判断倾转后打到哪里？ | [共心与 52° 几何](./modules/04-geometry.md#coincidence) → [两面清理](./modules/07-tem.md#two-faces) |
+| 为什么同剂量加工结果不同？ | [驻留与重叠](./modules/05-milling.md#dwell-time) → [帘幕、锥度和再沉积](./modules/06-artifacts.md#defect-signatures) |
+| Lift-out 后怎样安排减薄？ | [分阶段案例](./modules/07-tem.md#stage-table) → [几何补偿](./modules/06-artifacts.md#overtilt) |
+| 束流损伤对微柱意味着什么？ | [侧壁与截面](./modules/08-mechanics.md#damage-fraction) → [材料方向与限制](./modules/09-materials.md) |
 
-| 模块 | 范围 | 当前状态 |
-| --- | --- | --- |
-| [01 · FIB 基础原理](./modules/01-fundamentals.md) | DualBeam 双束系统 等 | 基础量已编写；其余待完善 |
-| [02 · 成像与探测器](./modules/02-imaging.md) | Secondary Electrons（SE） 等 | 目录已建立，内容待完善 |
-| [03 · 束流光学](./modules/03-optics.md) | Aperture 等 | 目录已建立，内容待完善 |
-| [04 · 空间几何与样品台](./modules/04-geometry.md) | Working Distance 等 | 目录已建立，内容待完善 |
-| [05 · FIB 加工参数](./modules/05-milling.md) | Dwell Time 等 | 目录已建立，内容待完善 |
-| [06 · 加工缺陷与机制](./modules/06-artifacts.md) | Curtaining 等 | 目录已建立，内容待完善 |
-| [07 · TEM 薄片制备](./modules/07-tem.md) | ROI 定位 等 | 目录已建立，内容待完善 |
-| [08 · 微纳力学样品制备](./modules/08-mechanics.md) | Micropillar 等 | 目录已建立，内容待完善 |
-| [09 · 特殊材料加工](./modules/09-materials.md) | Diamond 等 | 目录已建立，内容待完善 |
-| [10 · 参考资料](./modules/10-sources.md) | Thermo Fisher 官方技术资料 等 | 目录已建立，内容待完善 |
+## 复习与查证
 
-## 这里能做什么
-
-- 使用 11 个交互模型学习电压、电流、成像、几何、扫描及损伤截面积。
-- 通过左侧章节、右侧目录或全文搜索查找内容；支持深色模式和窄屏阅读。
-- 逐步积累来源可追溯的研究笔记，不必一次补齐全部知识。
-
-## 使用边界
-
-教学模型不能替代设备培训或安全 SOP。尤其是样品台运动、减速偏压、探测器配置与离子加工参数，必须核对实际设备、夹具和材料条件。未核实的内容会明确标注。
-
-[阅读使用约定 →](./guide.md)
+- [快速工具索引](./labs.md) 汇总 11 个模型及对应教材段落，原有工具链接可继续使用。
+- [资料与证据等级](./references.md) 收录设备规格、公开 SOP、实践指南和研究资料，给出每条来源能支持的结论。
+- [使用约定](./guide.md) 说明坐标、单位与本机操作边界。

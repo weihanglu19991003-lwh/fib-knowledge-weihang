@@ -4,22 +4,11 @@
 
 每条来源需有稳定 ID、作者/机构、原始标题、版本/年份、URL 或核实过的 DOI、访问日期、页码/章节、具体支持结论、证据类别、适用边界、核实状态。不要凭记忆制造 DOI 或设备参数。
 
-## 当前来源
+## 登记与核验
 
-### R1 — SI Brochure
+- [结构化文献目录](references/sources.json) 是来源记录。更新后运行 node scripts/render-references.mjs。稳定 ID 用于将章节引用链接到公开资源页。
+- [技术结论的核验记录](references/verification.md) 解释读到什么以及可外推的范围。
+- [研究队列](references/research-queue.md) 跟进未获手册、未读论文和本机参数。
+- 保留并标注 DOI 题名、全文、摘要、厂商规格、SOP、理论推导和独立实测的区别。
 
-- 机构：Bureau International des Poids et Mesures (BIPM)
-- 标题：The International System of Units (SI Brochure), 9th edition
-- URL：https://www.bipm.org/en/publications/si-brochure
-- 支持：SI 元电荷精确值 1.602176634×10⁻¹⁹ C；电子伏特与电势差的单位关系。
-- 定位：SI 基本常数表中的 elementary charge；electronvolt 单位定义。
-- 状态：所用常数与 SI 定义一致；本次未取得资料副本逐页核验，无访问日期声明。
-- 不支持：Helios 参数、材料溅射率、损伤深度或安全操作范围。
-
-### M1 — 本项目理想模型
-
-静电能量守恒、圆环面积、平面三角几何、归一化 Gaussian。模型推导、假设和符号见 docs/labs.md、docs/references.md 及 models.ts。52° 为本任务指定的教学几何输入，不宣称已核验本机。数值测试只检验数学实现，不构成物理或设备标定。
-
-## 待收集
-
-Thermo Fisher Helios 5 CX / UX 手册及版本、配置清单、获授权的大学平台 SOP、FIB 和 TEM 制样原始文献。接收后先记录出处与使用权限，再补充专业结论。通用厂商主页仅为查找入口，不作为具体规格证据。
+授权资料以书目、页节及适用型号登记，可使用 privateSource 标记且不附分发链接。原件和摘录留在公开 checkout 之外。个人实验配方使用浏览器保存，不加入来源目录、搜索或 CI。目标机配置未知时，保留已核实的系列定义与实机待查项。

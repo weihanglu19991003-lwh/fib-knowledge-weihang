@@ -1,28 +1,16 @@
----
-title: 参考资料
----
-<span class="kicker">MODULE 10 / KNOWLEDGE INDEX</span>
-
 # 参考资料
 
-本章为**待完善目录**，尚未形成设备操作指导。下列条目只界定未来学习范围，不构成已核实结论。
+先查设备的柱型、选配、规格版本，再查操作与材料条件。教材在相关论述附近链接到同一来源编号，便于复核原始语境。
 
-## 学习条目与待补资料
+## 按学习目标查找
 
-| 条目 / Topic | 状态与下一步 |
+| 目标 | 推荐入口 |
 | --- | --- |
-| Thermo Fisher 官方技术资料 | 待完善：补充定义、证据来源与适用边界 |
-| Helios 5 CX / UX 操作手册 | 待完善：补充定义、证据来源与适用边界 |
-| 大学公共实验平台 SOP | 待完善：补充定义、证据来源与适用边界 |
-| FIB 原理相关研究文献 | 待完善：补充定义、证据来源与适用边界 |
-| TEM 制样研究文献 | 待完善：补充定义、证据来源与适用边界 |
+| 具体配置 | [CX 规格](../references.md#tf-cx)、[UX 规格](../references.md#tf-ux)、[ORNL CX](../references.md#ornl-cx) |
+| 实验室 SOP | [西湖 UX](../references.md#westlake-ux) |
+| 成像物理 | [Goldstein 等教材预览](../references.md#goldstein)、[BIPM 基本单位](../references.md#r1) |
+| 加工与缺陷 | [NPL 图 7–8 与图 26](../references.md#npl143)、[Sigmund 溅射](../references.md#sigmund) |
+| TEM 与损伤 | [厂商 TEM 应用资料](../references.md#tf-tem)、[Mayer 图 4](../references.md#mayer)、[Schaffer 楔磨](../references.md#schaffer) |
+| 教学资源及材料 | [官方 Learning Center 与讲座入口](../references.md#tf-learning)、[特殊材料阅读方向](./09-materials.md) |
 
-## 编写与验证边界
-
-正式扩展每个条目时，记录英文术语、定义、物理原理、影响因素、操作意义、CX / UX 适用设置、常见误解、交互模型和参考来源。以独立页面承载较长内容，保留本章索引。
-
-设备配置、探测器命名、材料工艺与实际参数需要本机手册或已授权的 SOP。未经验证的项目保持“待核实”；不把低电压、补偿角等教学输入直接当作加工建议。
-
-## 资料
-
-见[资料与证据等级](../references.md)。当前尚未导入 CX / UX 操作手册、实验记录或实验室 SOP；不宣称完成该模块专业内容的核实。
+[进入对应操作流程并使用本页所学](../operations/records.md)

@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { beam, E_CHARGE, landingEnergy, geometry, taper, dwell, pitch, gaussianDensity, damageFraction, profile } from '../docs/.vitepress/theme/lib/models'
+import { beam, E_CHARGE, landingEnergy, geometry, taper, dwell, pitch, gaussianDensity, damageFraction, profile, scanDose, gaussianLatticeFactor } from '../docs/.vitepress/theme/lib/models'
 const near = (actual: number, expected: number, eps = 1e-9) => assert.ok(Math.abs(actual-expected) <= eps*Math.max(1,Math.abs(expected)), `${actual} ≠ ${expected}`)
 test('30 kV, 100 pA: 30 keV, charge conservation and 3 µW', () => {
   const r = beam(30,100); near(r.energyEV,30000); near(r.particlesPerSecond,624150907.4460763); near(r.powerW,3e-6)
@@ -48,4 +48,30 @@ test('1D beam tail preserves integrated current and increases far-field dose', (
 })
 test('reject invalid physical inputs and nonfinite numbers', () => {
   for(const run of [()=>beam(-1,10),()=>beam(1,NaN),()=>landingEnergy(2,Infinity),()=>geometry(91),()=>taper(1,45,0),()=>dwell(1,-1),()=>pitch(20,100),()=>pitch(0,0),()=>gaussianDensity(1,0),()=>damageFraction(0,1),()=>damageFraction(1,-1),()=>profile(0,1,2)]) assert.throws(run,RangeError)
+})
+
+test('rectangular scan lattice: independently changing Y scales fixed-dwell dose', () => {
+  const baseline = scanDose(20, 50, 50, 10, 1, false)
+  const changed = scanDose(20, 50, 75, 10, 1, false)
+  assert.equal(baseline.px, 10)
+  assert.equal(changed.py, 5)
+  near(baseline.ionsPerNm2, 0.624150907446)
+  near(changed.ionsPerNm2, 1.248301814892)
+})
+
+test('fixed-dose mode preserves reference fluence at zero and near-full overlap', () => {
+  const open = scanDose(20, 0, 0, 10, 1, true)
+  const dense = scanDose(20, 95, 95, 10, 1, true)
+  near(open.dwellUs, 4)
+  near(dense.dwellUs, 0.01)
+  near(open.ionsPerNm2, dense.ionsPerNm2)
+})
+
+test('periodic dose is the same at spot centers far from the plot origin', () => {
+  const sigma = 20 / Math.sqrt(8 * Math.log(2))
+  for (const step of [1, 10, 20]) {
+    near(gaussianLatticeFactor(30 * step, step, sigma), gaussianLatticeFactor(0, step, sigma))
+    near(gaussianLatticeFactor(-30.5 * step, step, sigma), gaussianLatticeFactor(0.5 * step, step, sigma))
+  }
+  assert.throws(() => gaussianLatticeFactor(0, 0, sigma), RangeError)
 })

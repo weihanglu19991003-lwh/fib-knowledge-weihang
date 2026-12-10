@@ -1,36 +1,37 @@
----
-title: 加工缺陷与机制
----
-<span class="kicker">MODULE 06 / KNOWLEDGE INDEX</span>
-
 # 加工缺陷与机制
 
-本章为**待完善目录**，尚未形成设备操作指导。下列条目只界定未来学习范围，不构成已核实结论。
+## 区分帘幕、锥度和再沉积 {#defect-signatures}
 
-## 学习条目与待补资料
+**Curtaining（帘幕）** 是沿加工方向延伸的条纹或沟脊，可能由初始表面起伏、孔隙或异质材料的差异去除引发。**Taper（锥度）** 是上下之间的系统厚度梯度。**Redeposition（再沉积）** 是已被溅射的物质回到清理面或邻近侧壁。看到条纹时，先比较保护层、原材料相界与其他视角，再判断是地形、遮挡还是回沉积。均匀保护层可减小起始地形差，扫描方向与短驻留多遍有时能减轻再沉积。[Thermo Fisher，Common artifacts](../references.md#tf-tem) · [NPL，图 26](../references.md#npl143)
 
-| 条目 / Topic | 状态与下一步 |
-| --- | --- |
-| Curtaining | 待完善：补充定义、证据来源与适用边界 |
-| Taper | 待完善：补充定义、证据来源与适用边界 |
-| Overtilt / Compensation Angle | 待完善：补充定义、证据来源与适用边界 |
-| Redeposition | 待完善：补充定义、证据来源与适用边界 |
-| Ion Channeling | 待完善：补充定义、证据来源与适用边界 |
-| Amorphization | 待完善：补充定义、证据来源与适用边界 |
-| Ga Implantation | 待完善：补充定义、证据来源与适用边界 |
-| Beam Damage | 待完善：补充定义、证据来源与适用边界 |
-| 薄片弯曲与残余应力释放 | 待完善：补充定义、证据来源与适用边界 |
+<SciencePlate kind="defects" number="6.1" />
 
-## 可用交互
+<SciencePlate kind="curtains" number="6.2" />
 
-[补偿](../labs.md#overtilt)。均为理想模型或定性示意。
+### Curtaining：沿深度追踪纵纹 {#curtaining}
 
-## 编写与验证边界
+若起伏从某个硬质颗粒或保护层缺口向下延伸，应在换入射方向后检查条纹是否改变；若整面同时改变宽度，量化顶底厚差更能识别锥度。[离子入射方向研究](../references.md#ishitani)
 
-正式扩展每个条目时，记录英文术语、定义、物理原理、影响因素、操作意义、CX / UX 适用设置、常见误解、交互模型和参考来源。以独立页面承载较长内容，保留本章索引。
+## 锥度补偿 {#overtilt}
 
-设备配置、探测器命名、材料工艺与实际参数需要本机手册或已授权的 SOP。未经验证的项目保持“待核实”；不把低电压、补偿角等教学输入直接当作加工建议。
+**Overtilt（补偿倾转）** 让离子束相对目标侧壁改变一个小角，以抵消与理想平行壁之间的斜率。在图示的双侧对称平面模型中，初始每侧角为 $\alpha$，每侧施加相同补偿 $\beta$，剩余角是 $\alpha-\beta$。以顶到底高度 $H$ 计：
 
-## 资料
+$$t_{\rm bottom}-t_{\rm top}=2H\tan(\alpha-\beta).$$
 
-见[资料与证据等级](../references.md)。当前尚未导入 CX / UX 操作手册、实验记录或实验室 SOP；不宣称完成该模块专业内容的核实。
+用 µm 输入 $H$ 并想得到 nm，需乘以 1000。单侧斜壁对应 $H\tan(\alpha-\beta)$。正值表底厚，零值表模型中上下等厚，负值表过补后顶厚。模型未包含顶部实际厚度，截面示意也不参与真实几何量的反算。[理想几何推导](../references.md#m1)
+
+<ScienceLab kind="overtilt" figure="6.3" />
+
+补偿角是薄片面方向与束轴的几何关系。束尾、材料、覆盖范围、薄片弯曲和先前加工都能改变该关系，不能用当前电流唯一决定补偿角。西湖 UX 案例在 30 kV 分段减薄采用近于两面平行的较小倾转偏移，在 5 kV 和 2 kV 清理采用更大的偏移。这个变化对应不同加工目标和该案例的几何，不证明任何能量下降必然要求角度增加。[西湖 UX，§7.3 (11)–(12)](../references.md#westlake-ux) · [Lift-out 后工艺](./07-tem.md)
+
+## 受损层、晶向与弯曲 {#damage-mechanisms}
+
+**Ion channeling（离子沟道效应）** 描述晶向对离子轨迹和碰撞概率的影响。入射方向变了，离子可到达的深度和能量沉积轮廓也可能变化。**Ga implantation** 是入射 Ga 留在材料近表面。**Amorphization** 是晶格有序性被碰撞破坏，两者可以共存。**Range** 描述投影射程，**straggle** 描述分布宽度，它们与实测结构受损层厚度的定义不同。[NPL，图 23–25](../references.md#npl143) · [Mayer 等，Ga 污染与损伤](../references.md#mayer)
+
+逐步去除支撑会释放原有残余应力，可能使薄片弯曲。弯曲后各局部的入射条件和透射路径发生变化。区分原始应力、夹具松动、薄片厚度梯度和制样损伤，需要对照两面和未加工区，不能凭弯曲方向反推出唯一的工艺原因。[NPL，FIB-DIC 对约束释放的测量](../references.md#npl143)
+
+## Rocking polishing 的作用 {#rocking}
+
+若帘幕来自相邻区域的去除差，可在受控几何下改变入射方向，让不同角度的条纹位置错开。Thermo Fisher 的 NMC 颗粒例图展示了 rocking polishing 前后的截面。交替方向也会改变局部溅射、遮挡、薄片楔角与 ROI 对准。先用同材料对照片确认收益，再决定是否适合目标几何。[厂商 NMC 案例，图 1](../references.md#tf-artifacts)
+
+[进入对应操作流程并使用本页所学](../operations/tem.md#compensation)
