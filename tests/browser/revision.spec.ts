@@ -1,8 +1,7 @@
 import { test, expect } from '@playwright/test'
-import { blank, encodeCsv } from '../../docs/.vitepress/theme/lib/notebook'
 import { readFile } from 'node:fs/promises'
 
-test('current, quick table, detached comparison and whole recipe', async ({
+test('current, quick table, detached comparison and reset', async ({
   page,
 }) => {
   await page.goto('./operations/tem')
@@ -20,56 +19,31 @@ test('current, quick table, detached comparison and whole recipe', async ({
   await expect(heat.getByLabel('电流 (pA)', { exact: true })).toHaveValue('210')
   await heat.getByRole('button', { name: '独立算例 · 恢复联动' }).click()
   await current.getByLabel('单次加工 (s)').fill('12')
-  await current.getByLabel('新配方名称').fill('片 A 的精减薄')
-  await current.getByRole('button', { name: '保存当前整套参数' }).click()
-  await current.getByRole('button', { name: '恢复教学起点' }).click()
-  await current
-    .getByRole('combobox', { name: '个人配方', exact: true })
-    .selectOption({ label: '片 A 的精减薄' })
-  await current.getByRole('button', { name: '应用整套配方' }).click()
-  for (const [name, value] of [
-    ['电压 (kV)', '30'],
-    ['电流 (pA)', '120'],
-    ['材料', 'Si'],
-    ['单次加工 (s)', '12'],
-  ])
-    await expect(current.getByLabel(name, { exact: true })).toHaveValue(value)
   await expect(heat.getByLabel('单段开束 (s)')).toHaveValue('12')
+  await current.getByRole('button', { name: '恢复教学起点' }).click()
+  await expect(heat.getByLabel('单段开束 (s)')).toHaveValue('20')
+  await expect(page.locator('.notebook')).toHaveCount(0)
 })
-test('personal calibration and bulk import feed the Z table', async ({
+test('physical calibration updates the temporary K with no saved data', async ({
   page,
 }) => {
   await page.goto('./operations/milling')
-  await page.getByRole('button', { name: '确认将实测 K 加入材料库' }).click()
-  await expect(page.getByText('标定 K 已加入个人材料数据库')).toBeVisible()
-  const db = page
-    .locator('details')
-    .filter({ has: page.locator('summary', { hasText: /^材料去除率数据库$/ }) })
-    .first()
-  const rows = ['晶片甲', '晶片乙'].map((material, i) => ({
-    ...blank('材料倍率'),
-    material,
-    id: 'pit-' + i,
-    name: material,
-    source: '个人试坑',
-    k: i ? '0.2' : '0.1',
-    kRef: '0.3',
-    status: '实测',
-  }))
-  await db.locator('input[type=file]').setInputFiles({
-    name: 'pits.csv',
-    mimeType: 'text/csv',
-    buffer: Buffer.from(encodeCsv(rows)),
-  })
-  await db.getByRole('button', { name: '确认批量导入' }).click()
-  await db.getByLabel('搜索材料 / 晶向 / 设备').fill('晶片')
-  await db.getByLabel('统一参考 K').fill('0.3')
+  const pit = page.getByRole('region', { name: '测试坑标定' })
+  await pit.getByLabel('电流 (pA)').fill('500')
+  await pit.getByLabel('实际开束 (s)').fill('100')
+  await pit.getByLabel('坑底面积 (µm²)').fill('10')
+  await pit.getByLabel('平均深度 (µm)').fill('1.5')
+  await pit.getByRole('button', { name: '将 K 用于本次计算' }).click()
+  const table = page.getByRole('region', { name: '材料倍率' })
   await expect(
-    db.getByRole('row').filter({ hasText: '晶片甲' }).locator('td').nth(2),
-  ).toHaveText('15')
-  await expect(
-    db.getByRole('row').filter({ hasText: '晶片乙' }).locator('td').nth(2),
-  ).toHaveText('7.5')
+    table.getByLabel('材料 K (µm³/nC)', { exact: true }),
+  ).toHaveValue('0.3')
+  await expect(table.locator('dl')).toContainText('4.5 µm')
+  expect(
+    await page.evaluate(() =>
+      localStorage.getItem('fib-operation-notebook-v1'),
+    ),
+  ).toBeNull()
 })
 test('physical design exports round trip in the browser', async ({ page }) => {
   await page.goto('./operations/mechanics#ptp')
@@ -93,27 +67,34 @@ test('physical design exports round trip in the browser', async ({ page }) => {
   ).toBeTruthy()
 })
 
-test('changing a material calibration condition invalidates the adopted K', async ({
+test('detector selection changes paths while retaining a common hardware map', async ({
   page,
 }) => {
-  await page.goto('./operations/milling')
-  const head = page.getByRole('region', { name: '当前操作参数' })
-  const lab = page.getByRole('region', { name: '材料倍率' }).first()
-  const input = lab.getByLabel('材料 K (µm³/nC)', { exact: true })
-  await head.getByText('样品条件、几何与扫描参数').click()
-  for (const [label, value] of [
-    ['设备', 'Helios 5 CX'],
-    ['电压 (kV)', '5'],
-    ['晶向', '111'],
-  ]) {
-    await lab
-      .getByRole('row')
-      .filter({ hasText: 'Diamond' })
-      .getByRole('button', { name: '选用' })
-      .click()
-    await lab.getByRole('button', { name: '确认采用此 K' }).click()
-    await expect(input).toHaveValue('0.054')
-    await head.getByLabel(label, { exact: true }).fill(value)
-    await expect(input).toHaveValue('')
-  }
+  await page.goto('./modules/02-imaging#detector-modes')
+  const lab = page.getByRole('region', { name: '双束探测器互动总览' })
+  await expect(lab.locator('[data-detector]')).toHaveCount(9)
+  const path = lab.locator('[data-signal-path]').first()
+  const et = await path.getAttribute('d')
+  await lab.getByLabel('入射束').selectOption('FIB')
+  await lab
+    .getByRole('combobox', { name: '探测器', exact: true })
+    .selectOption('ICE')
+  const se = await path.getAttribute('d')
+  expect(et).not.toEqual(se)
+  await lab.getByLabel('Detector Mode', { exact: true }).selectOption('SI')
+  await expect(lab).toContainText('Converter 在 SI 模式负责转换')
+  await expect(path).toHaveClass(/ion/)
+  await expect(lab.getByLabel('Beam Deceleration')).toBeDisabled()
+  await lab.getByLabel('入射束').selectOption('SEM')
+  await lab
+    .getByRole('combobox', { name: '探测器', exact: true })
+    .selectOption('STEM 3+')
+  const bf = await path.getAttribute('d')
+  await lab.getByLabel('Detector Mode', { exact: true }).selectOption('HAADF')
+  await expect(path).not.toHaveAttribute('d', bf!)
+  const local = page.locator('.detector-mechanism')
+  await local.getByRole('button', { name: 'TLD', exact: true }).click()
+  await local.getByRole('button', { name: 'BSE', exact: true }).click()
+  await expect(local).toContainText('Suction Tube −')
+  await expect(local).toContainText('低能 SE 折返')
 })

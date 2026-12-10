@@ -1,3 +1,7 @@
+import MillingMechanism from './components/MillingMechanism.vue'
+import BeamMechanism from './components/BeamMechanism.vue'
+import DetectorMechanism from './components/DetectorMechanism.vue'
+import DetectorExplorer from './components/DetectorExplorer.vue'
 import QuickReference from './components/operation/QuickReference.vue'
 import CurrentOperation from './components/operation/CurrentOperation.vue'
 import { createOperation, operationKey } from './lib/context'
@@ -27,6 +31,10 @@ export default {
   enhanceApp({ app }) {
     app.provide(operationKey, createOperation())
     for (const [name, component] of Object.entries({
+      DetectorExplorer,
+      DetectorMechanism,
+      BeamMechanism,
+      MillingMechanism,
       StageBudget,
       QuickReference,
       CurrentOperation,

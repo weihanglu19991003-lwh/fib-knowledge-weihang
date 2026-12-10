@@ -1,6 +1,6 @@
 # FIB Knowledge Base
 
-Helios 5 CX / UX 个人科研学习知识库，中文讲解与英文术语对照。VitePress + Vue 3 + TypeScript + Markdown + MathJax + SVG，静态构建，无后端、数据库、API 密钥或付费服务。
+Helios 5 CX / UX 交互式科研教材，中文讲解与英文术语对照。VitePress + Vue 3 + TypeScript + Markdown + MathJax + SVG，静态构建，无后端、数据库、API 密钥或付费服务。
 
 **v0.1 是重建初版**：初始化时仓库仅有一行 README，未提供 `FIB_Knowledge_Base_v0.1_source.zip`，没有恢复原始代码。
 
@@ -57,3 +57,7 @@ npm run test:e2e
 八条流程位于 [docs/operations](docs/operations)，从找样到精减薄、力学试样、界面补偿和可编程路径。打开 [TEM 薄片](docs/operations/tem.md) 可直接比较分段加工、反算锥度、查询材料倍率与记录个人参数。浏览器数据保存在当前站点的 LocalStorage，CSV / JSON 用于迁移和备份。
 
 科学推导、文件格式、配方备份与测试坑数据服务位于主题的 lib 目录。离线工具不连接显微镜。构建后 check:links 同时检查本地资料路径和未经允许的原始文件类型。
+
+## v0.4 知识优先
+
+从[知识体系](docs/modules/01-fundamentals.md)进入电压、电流、成像和探测器。参数案例与公开参考数据由仓库维护。科研工具继续提供加工路径导出与回读。旧版浏览器记录可通过[原备份地址](docs/operations/records.md)访问。

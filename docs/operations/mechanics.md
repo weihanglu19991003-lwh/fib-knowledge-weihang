@@ -1,6 +1,5 @@
 # 微纳力学试样：从几何到加工余量
 
-<CurrentOperation stage="微纳力学试样：从几何到加工余量" />
 
 ## Micropillar / Nanopillar {#pillar}
 
@@ -8,7 +7,6 @@
 
 <SpecimenLab kind="pillar" />
 <QuickReference />
-<Notebook stage="微柱" />
 
 ## Dog-bone 标距与肩部 {#dog-bone}
 
@@ -17,11 +15,9 @@
 在“加工区域与物理路径”选择阶段，以 nm 输入物理 Pitch。粗加工保留全余量，过渡加工去除外侧余量，精加工处理最后 40% 的余量带。这个分界是离线设计约定，可以在改动余量后查看对应区域。上方 72 × 36 教学图便于理解剂量，下载的点数取决于实际尺寸和物理步长。
 
 <SpecimenLab kind="dog" />
-<Notebook stage="Dog-bone" />
 
 ## 一体式杯形 Push-to-Pull {#ptp}
 
 模型取一块连续材料，用左右加载臂、底部支撑和中部狗骨桥围出开放端与镂空区域。先定位异质界面与标距，再考虑背面释放、两臂等厚与底部支撑。先粗开槽、再释放内腔，最后精修拉伸桥，可在桥尚有余量时检查翘曲。改变臂高、截面或底部连接，会同时改变柔度和桥的位移；压头的压缩力不能直接换算为桥的拉力。需要有限元、机构空载刚度、位移场及实测几何才能标定传递关系。本图是原创参数化设计研究，尚无该样品的实验记录。[几何假设](../references.md#m1)
 
 <SpecimenLab kind="ptp" />
-<Notebook stage="Monolithic PTP" />

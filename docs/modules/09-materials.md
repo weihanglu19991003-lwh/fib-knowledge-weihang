@@ -8,6 +8,8 @@
 
 **Ga-FIB、Xe-PFIB 和激光辅助** 面向不同的去除体积、定位精度及下游分析任务。担心 Ga 在材料中的引入影响分析时，应独立考虑束源和检测对象，其他束源仍可能有损伤及加工伪影。机型之间相同的电流或能量数字不能直接预测等效剂量分布。[Ga/PFIB/Laser 对照](../references.md#tf-ion-sources) · [Helios 家族用途指南](../references.md#tf-workflows)
 
+**SiC–AlN 与 SiC–Diamond。** 两相在同一面用相同剂量时，若有效 K 不同，会形成台阶。已知相区时可分区给剂量，目标深度为 $z$，每区理想面电荷 $q_A=z/K_A$、$q_B=z/K_B$；较慢相给更高电荷。若界面沿深度出现，应先识别界面深度再逐层加工。Diamond 的 5× 是待验证经验；晶向、入射角、设备和应用文件变化后，应用对应的试坑 K。实际边缘还受束尾重叠和再沉积影响。[异质加工算例](../operations/interfaces.md#compensation) · [NPL](../references.md#npl143)
+
 ## 待补的材料案例
 
 | 材料 | 下一步优先核验 |

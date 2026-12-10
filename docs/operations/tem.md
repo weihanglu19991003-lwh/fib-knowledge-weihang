@@ -1,6 +1,7 @@
 # TEM 薄片：从 ROI 到精减薄
 
-<CurrentOperation stage="TEM 薄片：从 ROI 到精减薄" />
+<CurrentOperation stage="tem" />
+
 
 ## 从定位到上网 {#transfer}
 
@@ -19,8 +20,7 @@
 
 较大电流缩短远离目标的大体积去除时间，也可能扩大束斑和束尾的作用范围。先用目标截面和槽壁确定两侧可去除的余量；需要保留保护层边缘与目标层之间的距离。西湖案例为 30 kV、1.2–0.75 nA、Si-CCS，台倾角正文给 52.7° / 51.3°。切换侧面后检查图形箭头和有效表面。该 SOP 粗减薄观察目标约 300–500 nm，中间阶段约 100–150 nm，90 pA 精减薄约 50 nm；这些终点随 ROI 与分析需求而变。若保护层边缘已经后退，即使预计加工时间未到也应先判断实际厚度。[西湖 §7.3(11)](../references.md#westlake-ux)
 
-<MaterialLab />
-<Notebook stage="粗减薄" />
+
 
 ## 中间减薄：重新分配两侧余量 {#middle}
 
@@ -29,8 +29,7 @@
 西湖案例过渡到 **30 kV、260 pA**。换档后在邻近稳定边缘检查束心和焦点，再识别新截面。假设当前 300 nm、目标 100 nm，另留 40 nm 用于后续两面清理，本阶段共可去除 160 nm；只有几何和 ROI 对称时才各分 80 nm。楔形薄片要分别在顶、底或目标高度测量。以两侧可去除厚度乘截面积，用下方计算器分别估计各面时间。若其中一面的衬度主要来自界面材料，更换观察方向复核。[西湖 §7.3(11)](../references.md#westlake-ux) · [楔形预加工研究](../references.md#schaffer)
 
 <StageBudget stage="中间减薄" />
-<MaterialLab />
-<Notebook stage="中间减薄" />
+
 
 ## 精减薄与参数选择 {#fine}
 
@@ -76,7 +75,6 @@ $P=IV,\ Q=It,\ E_{\rm in}=IVt$。30 kV、80 pA 得 2.40 µW；20 s 积累 1.60 n
 <ScienceLab kind="overlap" figure="O4.4" />
 <ScienceLab kind="defocus" figure="O4.5" />
 </details>
-<Notebook stage="精减薄" />
 
 ## 5 kV 与 2 kV 清理 {#polish}
 
@@ -85,12 +83,9 @@ $P=IV,\ Q=It,\ E_{\rm in}=IVt$。30 kV、80 pA 得 2.40 µW；20 s 积累 1.60 n
 低能离子可缩短后续注入和新损伤的尺度，但低能仍需足够剂量去除上一阶段损伤，焦斑和产额也会变化。西湖 UX 从 **5 kV、21 pA、55° / 49°** 转到 **2 kV、44 pA、57° / 47°**，两阶段均为 Rectangle、100 ns，案例加工窗口 30–50 s。较大补偿角能改变掠入射几何；该 SOP 没有证明角度或电流变化能推广到其他夹具或材料。查看下面两个阶段各自的参数与记录。[西湖 §7.3(12–13)](../references.md#westlake-ux)
 
 <StageBudget stage="5 kV 清理" />
-<Notebook stage="5 kV 清理" />
-<Notebook stage="2 kV 清理" />
 
 ## 最终检查：厚度、损伤与 ROI {#endpoint}
 
 靠近目标时，先在可复现条件下比较两侧、上部和下部。突然出现局部透明孔或边缘塌缩提示剩余余量可能已耗尽；调整亮度后“更透”仍不能单独给出厚度。Mayer 等汇总的 Si 侧壁案例中，降低能量后残留非晶层明显变薄。材料、入射角和测量方法应与数值一起记录。对关键界面，结合校正投影的几何测量或独立 TEM 厚度测量，并标注不确定度。[Mayer 图 4](../references.md#mayer)
 
 <ProjectionLab />
-<Notebook stage="最终厚度与损伤检查" />

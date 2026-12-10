@@ -5,7 +5,7 @@ import { lessons } from './lesson-links'
 export default defineConfig({
   lang: 'zh-CN',
   title: 'FIB Knowledge Base',
-  description: 'Helios 5 CX / UX · 个人科研学习知识库',
+  description: 'Helios 5 CX / UX · 交互式科研教材',
   base: '/fib-knowledge-weihang/',
   cleanUrls: true,
   lastUpdated: true,
@@ -14,31 +14,19 @@ export default defineConfig({
     siteTitle: 'FIB Knowledge Base',
     logo: '/mark.svg',
     nav: [
-      { text: '操作流程', link: '/operations/tem#fine' },
       { text: '知识体系', link: '/modules/01-fundamentals' },
-      { text: '交互实验室', link: '/labs' },
-      { text: '资料与边界', link: '/references' },
+      { text: '操作流程', link: '/operations/tem#fine' },
+      { text: '科研加工工具', link: '/labs' },
+      { text: '参考资料', link: '/references' },
     ],
     sidebar: [
       {
         text: '开始学习',
         items: [
           { text: '项目导览', link: '/' },
-          { text: '快速工具索引 · 11 项', link: '/labs' },
+          { text: '科研加工工具', link: '/labs' },
           { text: '使用约定', link: '/guide' },
         ],
-      },
-      {
-        text: '操作流程',
-        items: operations.map((m) => ({
-          text: m.title,
-          link: '/operations/' + m.slug,
-          collapsed: true,
-          items: m.topics.map(([text, anchor]) => ({
-            text,
-            link: '/operations/' + m.slug + '#' + anchor,
-          })),
-        })),
       },
       {
         text: '知识体系 / Modules',
@@ -49,6 +37,18 @@ export default defineConfig({
           items: (lessons[m.id] ?? []).map((l) => ({
             text: l.text,
             link: `/modules/${m.slug}#${l.anchor}`,
+          })),
+        })),
+      },
+      {
+        text: '操作流程',
+        items: operations.map((m) => ({
+          text: m.title,
+          link: '/operations/' + m.slug,
+          collapsed: true,
+          items: m.topics.map(([text, anchor]) => ({
+            text,
+            link: '/operations/' + m.slug + '#' + anchor,
           })),
         })),
       },

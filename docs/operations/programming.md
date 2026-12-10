@@ -1,6 +1,5 @@
 # 可编程 FIB：路径、剂量与文件
 
-<CurrentOperation stage="可编程 FIB：路径、剂量与文件" />
 
 ## 从 Pattern 到分区扫描 {#design}
 
@@ -25,5 +24,3 @@ Sequence M 列出 s16、s16,25ns 和带 DAC 后缀的变体。基本 ASCII s16 �
 ## 反馈与自动化的边界 {#automation}
 
 Drift Corrected Milling 定期识别特征或标记以补偿漂移，检查本身也会增加取像剂量。Selective Milling 的扫描区域取决于观测对比度，材料变化与充电可能给出相似的亮度变化。Rocking Polish 引入受控的入射方向变化且依赖相应附件。上述功能需要清晰的信号、授权配置及可复核的终点。束斑卷积、表面演化、Level Set、CCA 与 PSO 留作经标定后的研究，不作为本版设备预测。[手册 7-29 至 7-36、7-41 起](../references.md#manual-m)
-
-<Notebook stage="可编程扫描" />
