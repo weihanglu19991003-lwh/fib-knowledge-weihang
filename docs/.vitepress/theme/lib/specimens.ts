@@ -84,3 +84,47 @@ export function pillar(
     damage: 1 - (Math.max(0, r - damage) / r) ** 2,
   }
 }
+
+export function bridgeGeometry(v: Record<string, number>, cup: boolean) {
+  const d = dogbone(v.l, v.w, v.g, v.end, v.r)
+  // Bridge and arms share solid contact along the grip ends.
+  const cavity = v.cavity ?? v.rise
+  const outer = d.half + (cup ? v.arm : 0),
+    top = cup ? -v.rise : -v.g / 2,
+    floor = cup ? cavity + v.base : v.g / 2
+  if (cup && (v.rise <= v.g / 2 || cavity - v.g / 2 <= v.r))
+    throw Error('加载臂高度须超过夹持段半宽')
+  const armPath = cup
+    ? [
+        'M',
+        -outer,
+        top,
+        'H',
+        -d.half,
+        'V',
+        cavity - v.r,
+        'Q',
+        -d.half,
+        cavity,
+        -d.half + v.r,
+        cavity,
+        'H',
+        d.half - v.r,
+        'Q',
+        d.half,
+        cavity,
+        d.half,
+        cavity - v.r,
+        'V',
+        top,
+        'H',
+        outer,
+        'V',
+        floor,
+        'H',
+        -outer,
+        'Z',
+      ].join(' ')
+    : ''
+  return { d, outer, top, floor, armPath, depth: v.h }
+}

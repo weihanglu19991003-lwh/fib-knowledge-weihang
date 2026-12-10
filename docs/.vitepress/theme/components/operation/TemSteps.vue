@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
+import { useOperation } from '../../lib/context'
 import MaterialLab from './MaterialLab.vue'
 import Notebook from './Notebook.vue'
 import { numberText as f, exposure } from '../../lib/operations'
@@ -69,12 +70,20 @@ const steps = [
     260,
   ],
 ] as const
+const op = useOperation()
 const selected = ref(0),
-  time = ref(1)
+  time = op.numeric('segment')
 const step = computed(() => steps[selected.value])
 const dose = computed(() =>
-  Number.isFinite(time.value) && time.value >= 0
-    ? exposure(step.value[4], step.value[5], time.value)
+  Number.isFinite(time.value) &&
+  time.value >= 0 &&
+  Number(op.params.value.voltage) > 0 &&
+  Number(op.params.value.current) > 0
+    ? exposure(
+        Number(op.params.value.voltage),
+        Number(op.params.value.current),
+        time.value,
+      )
     : null,
 )
 </script>
@@ -93,6 +102,9 @@ const dose = computed(() =>
     <p>
       {{ step[3] }}。来源为西湖 UX SOP §6.6 / §7.3 及附表，未给出目标设备实测。
     </p>
+    <button @click="op.toggle">
+      {{ op.linked.value ? '共享操作参数 · 解除联动' : '独立算例 · 恢复联动' }}
+    </button>
     <div class="op-inputs">
       <label
         >本次开束时间 (s)<input
@@ -103,8 +115,8 @@ const dose = computed(() =>
       /></label>
     </div>
     <p v-if="dose">
-      该阶段示例束流的电荷 {{ f(dose.charge) }} nC，入射能量
-      {{ f(dose.energy) }} µJ。
+      当前 {{ op.params.value.voltage }} kV / {{ op.params.value.current }} pA
+      的电荷 {{ f(dose.charge) }} nC，入射能量 {{ f(dose.energy) }} µJ。
     </p>
     <MaterialLab
       v-if="selected >= 3 && selected <= 5"

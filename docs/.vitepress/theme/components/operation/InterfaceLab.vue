@@ -15,10 +15,17 @@ const fields: Field[] = [
   ['thick', '原始厚度 (µm)', 0.1, 1000],
 ]
 const {
+  linked,
+  toggle,
   values: v,
   error,
   set,
-} = useInputs(fields, [0.2, 0.1, 1, 0.5, 10, 100, 10, 10, 4])
+} = useInputs(fields, [0.2, 0.1, 1, 0.5, 10, 100, 10, 10, 4], {
+  pa: 'current',
+  ka: 'k',
+  area: 'area',
+  z: 'targetDepth',
+})
 const layered = ref(false),
   pair = ref('SiC–AlN')
 const runs = computed(() =>
@@ -57,6 +64,9 @@ const y = (h: number) =>
         max="1"
         v-model.number="grow"
     /></label>
+    <button type="button" :aria-pressed="linked" @click="toggle">
+      {{ linked ? '共享操作参数 · 解除联动' : '独立算例 · 恢复联动' }}
+    </button>
     <Inputs :fields="fields" :values="v" @change="set" />
     <p v-if="error">{{ error }}</p>
     <p v-else-if="layered">
@@ -92,6 +102,36 @@ const y = (h: number) =>
           "
           class="cap-material"
         />
+        <path
+          :d="'M25 ' + y(r.hA) + 'l9-8h' + 305 * v.fraction + 'l-9 8Z'"
+          class="material"
+        />
+        <path
+          :d="'M' + (25 + 305 * v.fraction) + ' ' + y(r.hB) + 'l9-8H339l-9 8Z'"
+          class="cap-material"
+        />
+        <path
+          v-for="n in 5"
+          :d="
+            'M' +
+            (25 + (305 * v.fraction * n) / 6) +
+            ' ' +
+            (y(r.hA) - 1) +
+            'l7-6'
+          "
+          class="sem fine"
+        />
+        <path
+          v-for="n in 5"
+          :d="
+            'M' +
+            (25 + 305 * v.fraction + (305 * (1 - v.fraction) * n) / 6) +
+            ' ' +
+            (y(r.hB) - 1) +
+            'l7-6'
+          "
+          class="ion fine"
+        />
         <text x="25" y="48" class="small">
           A {{ f(r.qA) }} · B {{ f(r.qB) }} nC/µm²
         </text>
@@ -103,9 +143,7 @@ const y = (h: number) =>
       <p>
         补偿后每点累计驻留 A / B 为
         {{ f((runs[1].qA * v.px * v.py * 1000) / v.pa) }} /
-        {{
-          f((runs[1].qB * v.px * v.py * 1000) / v.pa)
-        }}
+        {{ f((runs[1].qB * v.px * v.py * 1000) / v.pa) }}
         µs。相同轴力和宽度下，达到设定终点时，未补偿 B 区相对 A
         区的名义应力偏差为
         {{

@@ -13,10 +13,20 @@ const fields: Field[] = [
   ['mount', '安装偏差 (°)', -10, 10],
 ]
 const {
+  linked,
+  toggle,
   values: v,
   error,
   set,
-} = useInputs(fields, [5, 100, 187.27, 0, 0, 52, 0])
+} = useInputs(fields, [5, 100, 187.27, 0, 0, 52, 0], {
+  h: 'height',
+  top: 'thickness',
+  bottom: 'bottom',
+  a: 'betaA',
+  b: 'betaB',
+  ref: 'referenceAngle',
+  mount: 'mount',
+})
 const r = computed(() =>
   error.value ? null : walls(v.h, v.top, v.bottom, v.a, v.b, v.ref, v.mount),
 )
@@ -55,6 +65,8 @@ const sections = computed(() => {
         'Z',
       cx,
       t,
+      left: cx - t - a * scale,
+      right: cx + t + b * scale,
       height,
     }
   })
@@ -63,6 +75,9 @@ const sections = computed(() => {
 <template>
   <section class="op-box" aria-label="补偿角反算">
     <div class="op-title">从两次测厚反推锥度</div>
+    <button type="button" :aria-pressed="linked" @click="toggle">
+      {{ linked ? '共享操作参数 · 解除联动' : '独立算例 · 恢复联动' }}
+    </button>
     <Inputs :fields="fields" :values="v" @change="set" />
     <p v-if="error">{{ error }}</p>
     <template v-if="r">
@@ -78,6 +93,42 @@ const sections = computed(() => {
             {{ i ? '两面独立补偿' : '初始对称反演' }}
           </text>
           <path :d="sec.path" class="material" />
+          <path
+            :d="
+              'M' +
+              (sec.cx + sec.t) +
+              ' 62l9-7 ' +
+              (sec.right - sec.cx - sec.t) +
+              ' ' +
+              sec.height +
+              'l-9 7Z'
+            "
+            class="column-body"
+          />
+          <path
+            :d="
+              'M' +
+              sec.left +
+              ' ' +
+              (68 + sec.height) +
+              'v8m0-4H' +
+              sec.right +
+              'm0-4v8'
+            "
+            class="dimension fine"
+          />
+          <path
+            :d="
+              'M' +
+              (sec.cx - sec.t) +
+              ' 63v26m0-5q' +
+              (sec.left - sec.cx + sec.t) * 0.11 +
+              ' 1 ' +
+              (sec.left - sec.cx + sec.t) * 0.22 +
+              ' 0'
+            "
+            class="ion fine"
+          />
           <rect
             :x="sec.cx - sec.t"
             y="55"

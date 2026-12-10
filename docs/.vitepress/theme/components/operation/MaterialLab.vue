@@ -1,9 +1,12 @@
 <script setup lang="ts">
-import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
+import MaterialTable from './MaterialTable.vue'
+import { useOperation } from '../../lib/context'
+import { differences } from '../../lib/materials'
+import { reactive, computed, onMounted, onUnmounted, ref, watch } from 'vue'
 import Inputs from './Inputs.vue'
-import { useInputs, type Field } from './useInputs'
+import { type Field } from './useInputs'
 import { removal, numberText as f } from '../../lib/operations'
-import { bindNotebook, blank, records, saveEntries } from '../../lib/notebook'
+import { bindNotebook, records, saveEntries } from '../../lib/notebook'
 const names = [
   'Si',
   'Diamond',
@@ -36,37 +39,62 @@ const fields: Field[] = [
   ['area', '去除面积 (µm²)', 0.001, 1e6],
   ['pa', '束流 (pA)', 0.01, 1e6],
 ]
-const { values: v, error, set } = useInputs(fields, [0.27, 5, 10, 80])
-const name = ref('Si'),
-  k = ref<number | null>(null),
-  same = ref(true),
+const op = useOperation()
+const { linked, toggle, params } = op
+const v = reactive({
+  ref: op.numeric('kRef'),
+  target: op.numeric('targetDepth'),
+  area: op.numeric('area'),
+  pa: op.numeric('current'),
+})
+const set = (key: string, n: number) => {
+  v[key as keyof typeof v] = n
+}
+const error = computed(() =>
+  Object.values(v).every((n) => Number.isFinite(n) && n > 0)
+    ? ''
+    : '参考 K、深度、面积与电流须为正',
+)
+
+const name = op.field('material'),
+  kv = op.numeric('voltage'),
+  app = op.field('app')
+const k = computed({
+  get: () => (params.value.k === '' ? null : Number(params.value.k)),
+  set: (n: number | null) => {
+    params.value.k = n === null ? '' : String(n)
+  },
+})
+const same = ref(false),
   note = ref(''),
-  source = ref(''),
-  app = ref('Si 参考算例'),
-  kv = ref(30)
+  source = ref('')
 const matching = computed(() =>
   records.value.filter(
-    (r) =>
-      r.stage === '材料倍率' &&
-      r.material === name.value &&
-      r.app === app.value &&
-      Number(r.voltage) === kv.value,
+    (r) => r.stage === '材料倍率' && !differences(r, params.value).length,
   ),
 )
+const useRef = computed(
+  () => same.value && k.value !== null && name.value === 'Si',
+)
+const effective = computed(() => (useRef.value ? v.ref : k.value))
+watch(same, (checked) => {
+  if (checked) k.value = v.ref
+})
 watch(
-  matching,
-  (rows) => {
-    const row = rows.at(-1)
-    if (row && Number(row.k) > 0) {
+  () => v.ref,
+  () => {
+    if (useRef.value) k.value = v.ref
+  },
+)
+watch(
+  () => params.value.k,
+  () => {
+    if (params.value.k === '') {
       same.value = false
-      k.value = Number(row.k)
-      source.value = row.source
+      source.value = ''
     }
   },
-  { flush: 'post' },
 )
-const useRef = computed(() => same.value && name.value === 'Si')
-const effective = computed(() => (useRef.value ? v.ref : k.value))
 const result = computed(() =>
   !error.value &&
   effective.value &&
@@ -81,7 +109,7 @@ function updateMultiplier(event: Event) {
   k.value = m > 0 ? v.ref / m : null
 }
 function change() {
-  same.value = true
+  same.value = false
   k.value = null
   note.value = ''
   source.value = ''
@@ -94,7 +122,7 @@ async function save() {
   try {
     await saveEntries([
       {
-        ...blank('材料倍率'),
+        ...op.snapshot('材料倍率'),
         id: crypto.randomUUID(),
         name: name.value + ' · ' + app.value,
         material: name.value,
@@ -117,15 +145,35 @@ onMounted(() => {
   stop = bindNotebook((s) => (note.value = s))
 })
 onUnmounted(() => stop?.())
-function useMaterial(value:number, origin:string) { same.value=false; k.value=value; source.value=origin }
+function useMaterial(value: number, origin: string) {
+  if (linked.value) op.shared.measured.value = true
+  same.value = false
+  k.value = value
+  source.value = origin
+}
 </script>
 <template>
   <section class="op-box" aria-label="材料倍率">
+    <button :aria-pressed="linked" @click="toggle">
+      {{ linked ? '共享操作参数 · 解除联动' : '独立算例 · 恢复联动' }}
+    </button>
     <div class="op-title">从实测去除率估算 Z Size</div>
     <div class="op-inputs">
       <label
         >实际材料<select v-model="name" @change="change">
-          <option v-for="n in names">{{ n }}</option>
+          <option
+            v-for="n in [
+              ...new Set([
+                ...names,
+                name,
+                ...records
+                  .filter((r) => r.stage === '材料倍率')
+                  .map((r) => r.material),
+              ]),
+            ]"
+          >
+            {{ n }}
+          </option>
         </select></label
       ><label
         >参考 Application File<input v-model="app" @change="change" /></label
@@ -162,18 +210,23 @@ function useMaterial(value:number, origin:string) { same.value=false; k.value=va
     <div class="op-actions">
       <button
         v-if="literature[name]"
-        @click="useMaterial(literature[name], 'NPL 图 21 的 4 nC/µm² 图读估算，条件待匹配')"
+        @click="
+          useMaterial(
+            literature[name],
+            'NPL 图 21 的 4 nC/µm² 图读估算，条件待匹配',
+          )
+        "
       >
         载入 NPL 图 21 读数</button
       ><button
         v-if="name === 'Diamond'"
-        @click="useMaterial(v.ref/5, '个人 5 倍假设反算')"
+        @click="useMaterial(v.ref / 5, '个人 5 倍假设反算')"
       >
         载入个人 5× 假设</button
       ><button
         v-for="r in matching"
         :key="r.id"
-        @click="useMaterial(Number(r.k),r.source)"
+        @click="useMaterial(Number(r.k), r.source)"
       >
         {{ r.source }} · K {{ r.k }}
       </button>
@@ -210,5 +263,6 @@ function useMaterial(value:number, origin:string) { same.value=false; k.value=va
       由个人假设反算；其余未载入的数据待标定。更换电压或应用文件后重新选择材料
       K。
     </p>
+    <MaterialTable @adopt="useMaterial" v-if="linked" />
   </section>
 </template>
