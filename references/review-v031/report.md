@@ -42,10 +42,13 @@ Helios 5 CX 钝化铜截面粗减薄采用 30 kV、90 pA，清理采用 5 kV、2
 | --- | --- |
 | 桌面 1440 × 950 | [v0.3](desktop-before.png) · [v0.3.1](desktop-after.png) |
 | 手机 390 × 844 | [v0.3](mobile-before.png) · [v0.3.1](mobile-after.png) |
+| 探测器与信号路径 | [v0.3 位置图](detectors-before.png) · [v0.3.1 八个面板](detectors-after.png) |
 | 两阶段钝化铜工艺设定 | [手机材料卡片](materials-mobile.png) · [暗色](materials-dark.png) |
 | 热通路与局部输入 | [四种结构](conduction.png) |
 | 杯形 PTP 粗加工 | [保留区与抽样访问顺序](ptp-path.png) |
 | 微柱螺旋路径 | [映射后的 Bitmap 像素累计驻留](bitmap.png) |
+
+桌面和手机的最后一次仪器图检查均得到两个双束面板、八个探测面板、零个出框文本。初稿 STEM 图例超宽，已缩短为透射分区标签。测试期间一次并行重建替换了正在提供的资源，预览进程中断；重新按构建、启动预览、浏览器验收的顺序复查。
 
 ## 复现
 
