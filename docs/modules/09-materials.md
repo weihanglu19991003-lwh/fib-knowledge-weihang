@@ -2,11 +2,11 @@
 
 ## 工艺条件如何随材料改变
 
-**多相材料和异质界面**先区分要观察的真实界面与帘幕或再沉积。相邻区域去除速率不同，可在截面上留下纵向条纹。均匀的保护层、角度对照与局部曝光测试有助判断伪影。记录目标界面在实际两面中的位置，便于 TEM 透射后解释投影重叠。[厂商帘幕与 NMC 案例](../references.md#tf-artifacts) · [TEM 保存表面结构](../references.md#schaffer)
+**多相材料和异质界面** 先区分要观察的真实界面与帘幕或再沉积。相邻区域去除速率不同，可在截面上留下纵向条纹。均匀的保护层、角度对照与局部曝光测试有助判断伪影。记录目标界面在实际两面中的位置，便于 TEM 透射后解释投影重叠。[厂商帘幕与 NMC 案例](../references.md#tf-artifacts) · [TEM 保存表面结构](../references.md#schaffer)
 
-**束流敏感材料与 Cryo-FIB**需要把热效应、充电、离子植入和厚度变化分开观察。低温有望降低部分热相关效应，但保护层沉积、转移结霜和样品导电条件也会改变。应确保适用的低温设施，并按实际材料、束源和温度验证。[Thermo Fisher，Cryo-FIB 简介](../references.md#tf-principles) · [Beam damage 与 Charging 章节](../references.md#tf-artifacts)
+**束流敏感材料与 Cryo-FIB** 需要把热效应、充电、离子植入和厚度变化分开观察。低温有望降低部分热相关效应，但保护层沉积、转移结霜和样品导电条件也会改变。应确保适用的低温设施，并按实际材料、束源和温度验证。[Thermo Fisher，Cryo-FIB 简介](../references.md#tf-principles) · [Beam damage 与 Charging 章节](../references.md#tf-artifacts)
 
-**Ga-FIB、Xe-PFIB 和激光辅助**面向不同的去除体积、定位精度及下游分析任务。担心 Ga 在材料中的引入影响分析时，应独立考虑束源和检测对象，其他束源仍可能有损伤及加工伪影。机型之间相同的电流或能量数字不能直接预测等效剂量分布。[Ga/PFIB/Laser 对照](../references.md#tf-ion-sources) · [Helios 家族用途指南](../references.md#tf-workflows)
+**Ga-FIB、Xe-PFIB 和激光辅助** 面向不同的去除体积、定位精度及下游分析任务。担心 Ga 在材料中的引入影响分析时，应独立考虑束源和检测对象，其他束源仍可能有损伤及加工伪影。机型之间相同的电流或能量数字不能直接预测等效剂量分布。[Ga/PFIB/Laser 对照](../references.md#tf-ion-sources) · [Helios 家族用途指南](../references.md#tf-workflows)
 
 ## 待补的材料案例
 

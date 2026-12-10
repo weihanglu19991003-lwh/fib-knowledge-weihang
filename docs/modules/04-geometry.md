@@ -2,11 +2,11 @@
 
 ## 工作距离和 Z 关联 {#working-distance}
 
-**WD（Working distance）**是聚焦的物面到电子柱参考位置之间的工作距离。**Stage Z** 是台坐标读数，受夹具、装样高度和参考零点影响。移动样品与改变电子柱焦距可以分别改变图像清晰度和读数，因此不可把 Stage Z 当成实测 WD。**Link Z to FWD** 关联已聚焦表面和软件的工作距离参考，具体执行步骤及坐标语义依据仪器版本。西湖 SOP 的速查表把 Link to FWD 和确认共心分别记为不同步骤。[西湖 UX，§6–7 与附表](../references.md#westlake-ux)
+**WD（Working distance）** 是聚焦的物面到电子柱参考位置之间的工作距离。**Stage Z** 是台坐标读数，受夹具、装样高度和参考零点影响。移动样品与改变电子柱焦距可以分别改变图像清晰度和读数，因此不可把 Stage Z 当成实测 WD。**Link Z to FWD** 关联已聚焦表面和软件的工作距离参考，具体执行步骤及坐标语义依据仪器版本。西湖 SOP 的速查表把 Link to FWD 和确认共心分别记为不同步骤。[西湖 UX，§6–7 与附表](../references.md#westlake-ux)
 
 ## 共心、同位点与 52° {#coincidence}
 
-**Eucentric height（共心高度）**把 ROI 调到台倾转轴附近，使小幅倾转时视野漂移减小。**Coincidence（束重合）**是同一个空间位置落在 SEM 和 FIB 设计束轴的交点。两者在设备参考几何中关联，但实验上需分别核验。规格书把两束 coincidence 点列在 4 mm 的分析工作距离，ORNL 的 CX 设备页面给出 52° 束轴夹角。52° 是此模型约定，当前夹具安装和安全空间由本机检查决定。[CX、UX，Chamber](../references.md#tf-cx) · [ORNL 的 CX](../references.md#ornl-cx) · [西湖 UX 的共心步骤](../references.md#westlake-ux)
+**Eucentric height（共心高度）** 把 ROI 调到台倾转轴附近，使小幅倾转时视野漂移减小。**Coincidence（束重合）** 是同一个空间位置落在 SEM 和 FIB 设计束轴的交点。两者在设备参考几何中关联，但实验上需分别核验。规格书把两束 coincidence 点列在 4 mm 的分析工作距离，ORNL 的 CX 设备页面给出 52° 束轴夹角。52° 是此模型约定，当前夹具安装和安全空间由本机检查决定。[CX、UX，Chamber](../references.md#tf-cx) · [ORNL 的 CX](../references.md#ornl-cx) · [西湖 UX 的共心步骤](../references.md#westlake-ux)
 
 <SciencePlate kind="eucentric" number="4.1" />
 

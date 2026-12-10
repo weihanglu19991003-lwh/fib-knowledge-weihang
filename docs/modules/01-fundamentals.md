@@ -2,7 +2,7 @@
 
 ## 双束系统与信号 {#dualbeam}
 
-**DualBeam（双束）**把扫描电子束和聚焦离子束放在同一个真空腔。两束的设计交点让用户在同一个目标区域切换观察与去除材料。SEM 主要通过散射和发射信号成像。Ga⁺ 可以触发次级信号，也能把动量传给固体原子，使近表面原子逸出（sputtering，溅射）。其余能量可能留在固体里，离子也可能停留形成注入。双束交点、工作距离与共心倾转的区别见[空间几何](./04-geometry.md#coincidence)。[NPL，FIB 技术基础](../references.md#npl143) · [Thermo Fisher 教材](../references.md#tf-learning)
+**DualBeam（双束）** 把扫描电子束和聚焦离子束放在同一个真空腔。两束的设计交点让用户在同一个目标区域切换观察与去除材料。SEM 主要通过散射和发射信号成像。Ga⁺ 可以触发次级信号，也能把动量传给固体原子，使近表面原子逸出（sputtering，溅射）。其余能量可能留在固体里，离子也可能停留形成注入。双束交点、工作距离与共心倾转的区别见[空间几何](./04-geometry.md#coincidence)。[NPL，FIB 技术基础](../references.md#npl143) · [Thermo Fisher 教材](../references.md#tf-learning)
 
 <SciencePlate kind="columns" number="1.1" />
 
@@ -12,7 +12,7 @@
 
 ## 电压、电流与剂量 {#voltage-current}
 
-**Accelerating voltage（加速电压）**设定单个带电粒子跨越的电势差。**Beam current（束流电流）**计量单位时间通过截面的电荷量。对正值电压幅值和单电荷粒子，$E=eV$，$\dot N=I/e$，入射束流功率 $P=IV$。电子在有样品偏压时还要区分柱压与样品实际入射能。$e$ 的 SI 定义精确值为 $1.602176634\times10^{-19}\,\mathrm C$。[BIPM，§2.2、表 1](../references.md#r1) · [电子减速](./02-imaging.md#beam-deceleration)
+**Accelerating voltage（加速电压）** 设定单个带电粒子跨越的电势差。**Beam current（束流电流）** 计量单位时间通过截面的电荷量。对正值电压幅值和单电荷粒子，$E=eV$，$\dot N=I/e$，入射束流功率 $P=IV$。电子在有样品偏压时还要区分柱压与样品实际入射能。$e$ 的 SI 定义精确值为 $1.602176634\times10^{-19}\,\mathrm C$。[BIPM，§2.2、表 1](../references.md#r1) · [电子减速](./02-imaging.md#beam-deceleration)
 
 <ScienceLab kind="voltage" figure="1.3" />
 

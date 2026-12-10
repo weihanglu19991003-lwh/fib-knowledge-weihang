@@ -2,7 +2,7 @@
 
 ## 区分帘幕、锥度和再沉积 {#defect-signatures}
 
-**Curtaining（帘幕）**是沿加工方向延伸的条纹或沟脊，可能由初始表面起伏、孔隙或异质材料的差异去除引发。**Taper（锥度）**是上下之间的系统厚度梯度。**Redeposition（再沉积）**是已被溅射的物质回到清理面或邻近侧壁。看到条纹时，先比较保护层、原材料相界与其他视角，再判断是地形、遮挡还是回沉积。均匀保护层可减小起始地形差，扫描方向与短驻留多遍有时能减轻再沉积。[Thermo Fisher，Common artifacts](../references.md#tf-tem) · [NPL，图 26](../references.md#npl143)
+**Curtaining（帘幕）** 是沿加工方向延伸的条纹或沟脊，可能由初始表面起伏、孔隙或异质材料的差异去除引发。**Taper（锥度）** 是上下之间的系统厚度梯度。**Redeposition（再沉积）** 是已被溅射的物质回到清理面或邻近侧壁。看到条纹时，先比较保护层、原材料相界与其他视角，再判断是地形、遮挡还是回沉积。均匀保护层可减小起始地形差，扫描方向与短驻留多遍有时能减轻再沉积。[Thermo Fisher，Common artifacts](../references.md#tf-tem) · [NPL，图 26](../references.md#npl143)
 
 <SciencePlate kind="defects" number="6.1" />
 
@@ -10,7 +10,7 @@
 
 ## 锥度补偿 {#overtilt}
 
-**Overtilt（补偿倾转）**让离子束相对目标侧壁改变一个小角，以抵消与理想平行壁之间的斜率。在图示的双侧对称平面模型中，初始每侧角为 $\alpha$，每侧施加相同补偿 $\beta$，剩余角是 $\alpha-\beta$。以顶到底高度 $H$ 计：
+**Overtilt（补偿倾转）** 让离子束相对目标侧壁改变一个小角，以抵消与理想平行壁之间的斜率。在图示的双侧对称平面模型中，初始每侧角为 $\alpha$，每侧施加相同补偿 $\beta$，剩余角是 $\alpha-\beta$。以顶到底高度 $H$ 计：
 
 $$t_{\rm bottom}-t_{\rm top}=2H\tan(\alpha-\beta).$$
 
@@ -22,7 +22,7 @@ $$t_{\rm bottom}-t_{\rm top}=2H\tan(\alpha-\beta).$$
 
 ## 受损层、晶向与弯曲 {#damage-mechanisms}
 
-**Ion channeling（离子沟道效应）**描述晶向对离子轨迹和碰撞概率的影响。入射方向变了，离子可到达的深度和能量沉积轮廓也可能变化。**Ga implantation** 是入射 Ga 留在材料近表面。**Amorphization** 是晶格有序性被碰撞破坏，两者可以共存。**Range** 描述投影射程，**straggle** 描述分布宽度，它们与实测结构受损层厚度的定义不同。[NPL，图 23–25](../references.md#npl143) · [Mayer 等，Ga 污染与损伤](../references.md#mayer)
+**Ion channeling（离子沟道效应）** 描述晶向对离子轨迹和碰撞概率的影响。入射方向变了，离子可到达的深度和能量沉积轮廓也可能变化。**Ga implantation** 是入射 Ga 留在材料近表面。**Amorphization** 是晶格有序性被碰撞破坏，两者可以共存。**Range** 描述投影射程，**straggle** 描述分布宽度，它们与实测结构受损层厚度的定义不同。[NPL，图 23–25](../references.md#npl143) · [Mayer 等，Ga 污染与损伤](../references.md#mayer)
 
 逐步去除支撑会释放原有残余应力，可能使薄片弯曲。弯曲后各局部的入射条件和透射路径发生变化。区分原始应力、夹具松动、薄片厚度梯度和制样损伤，需要对照两面和未加工区，不能凭弯曲方向反推出唯一的工艺原因。[NPL，FIB-DIC 对约束释放的测量](../references.md#npl143)
 

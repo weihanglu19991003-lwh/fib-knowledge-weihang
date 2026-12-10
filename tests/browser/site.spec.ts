@@ -31,6 +31,7 @@ test('learning route, navigation, local search and tools compatibility', async (
   if (info.project.name === 'mobile') await page.getByRole('button', { name: '章节导航' }).click()
   await page.locator('.VPSidebar').getByRole('link', { name: '02 · 成像与探测器', exact: true }).click()
   await expect(page.locator('h1')).toHaveText('成像与探测器')
+  await expect(page.locator('.vp-doc strong').filter({ hasText: 'SE（Secondary electrons）' }).first()).toBeVisible()
   await expect(page.locator('[data-lab]')).toHaveCount(3)
   await page.getByRole('button', { name: '搜索知识库' }).click()
   await page.locator('#localsearch-input').fill('驻留')

@@ -2,21 +2,21 @@
 
 ## 光阑、透镜与源亮度 {#aperture-lens}
 
-**Aperture（光阑）**选择可通过束流的空间和角度范围。**Lens（透镜）**使束流会聚，探针是有限尺寸源的像与像差共同形成的分布。**Brightness（亮度）**衡量单位源面积和立体角的电流，说明电流和探针尺寸存在约束。提高电流通常涉及变更光阑或透镜条件，可能增加会聚角和像差。小光阑可控制像差，代价是通量、分析信噪比或去除速度。色差使不同能量的粒子焦点不同；球差体现边缘与近轴轨迹的聚焦差。[Goldstein 等，Electron Optics](../references.md#goldstein) · [CX/UX，电子与离子光学规格](../references.md#tf-ux)
+**Aperture（光阑）** 选择可通过束流的空间和角度范围。**Lens（透镜）** 使束流会聚，探针是有限尺寸源的像与像差共同形成的分布。**Brightness（亮度）** 衡量单位源面积和立体角的电流，说明电流和探针尺寸存在约束。提高电流通常涉及变更光阑或透镜条件，可能增加会聚角和像差。小光阑可控制像差，代价是通量、分析信噪比或去除速度。色差使不同能量的粒子焦点不同；球差体现边缘与近轴轨迹的聚焦差。[Goldstein 等，Electron Optics](../references.md#goldstein) · [CX/UX，电子与离子光学规格](../references.md#tf-ux)
 
 <SciencePlate kind="aperture" number="3.1" />
 
-**Spot size（束斑尺寸）**必须附定义，如 FWHM、包围规定电流的直径，或指定边缘统计方法。相同 FWHM 的两种分布可以有很不一样的尾部。比较加工边界时，还要报告剂量和材料响应。[NPL，束流尾部与形貌](../references.md#npl143) · [CX，Ion beam resolution](../references.md#tf-cx)
+**Spot size（束斑尺寸）** 必须附定义，如 FWHM、包围规定电流的直径，或指定边缘统计方法。相同 FWHM 的两种分布可以有很不一样的尾部。比较加工边界时，还要报告剂量和材料响应。[NPL，束流尾部与形貌](../references.md#npl143) · [CX，Ion beam resolution](../references.md#tf-cx)
 
 ## 束流剖面与尾部 {#beam-profile}
 
-**Beam profile（束流剖面）**描述探针横向分布。此处用一维高斯核心与标准差 $4\sigma$ 的宽尾叠加，总积分归一为 1。尾部份额是模型参数，未由仪器拟合。累计曲线为 $D(x)=Tf(x)$，阴影是超过假设阈值 0.2 的区域。即使核心尺寸不变，尾部随曝光累计也可扩大超阈值区域。图的一维线分布与二维轴对称面密度具有不同归一化和单位。[教学模型与假设](../references.md#m1) · [NPL，束尾与加工边缘](../references.md#npl143)
+**Beam profile（束流剖面）** 描述探针横向分布。此处用一维高斯核心与标准差 $4\sigma$ 的宽尾叠加，总积分归一为 1。尾部份额是模型参数，未由仪器拟合。累计曲线为 $D(x)=Tf(x)$，阴影是超过假设阈值 0.2 的区域。即使核心尺寸不变，尾部随曝光累计也可扩大超阈值区域。图的一维线分布与二维轴对称面密度具有不同归一化和单位。[教学模型与假设](../references.md#m1) · [NPL，束尾与加工边缘](../references.md#npl143)
 
 <ScienceLab kind="profile" figure="3.2" />
 
 ## 聚焦、离焦与像散 {#defocus}
 
-**Focus（聚焦）**调整束腰相对样品的位置。**Defocus（离焦）**描述样品离开选定的最佳焦面。**Astigmatism（像散）**使不同方向对应不同最佳焦面，穿焦时拉伸方向可能互换。**Stigmation（消像散）**校正这种方向性失配。单纯移动束流中心属于 **Beam offset**，无需出现拉伸。**Depth of field（物方景深）**指样品沿轴向仍能获得可接受清晰度的范围。**Depth of focus（像方焦深）**描述像侧的容许焦面变化，具体判据需要说明采用的成像模型。[Goldstein 等，探针形成](../references.md#goldstein) · [西湖 UX，聚焦与消像散](../references.md#westlake-ux)
+**Focus（聚焦）** 调整束腰相对样品的位置。**Defocus（离焦）** 描述样品离开选定的最佳焦面。**Astigmatism（像散）** 使不同方向对应不同最佳焦面，穿焦时拉伸方向可能互换。**Stigmation（消像散）** 校正这种方向性失配。单纯移动束流中心属于 **Beam offset**，无需出现拉伸。**Depth of field（物方景深）** 指样品沿轴向仍能获得可接受清晰度的范围。**Depth of focus（像方焦深）** 描述像侧的容许焦面变化，具体判据需要说明采用的成像模型。[Goldstein 等，探针形成](../references.md#goldstein) · [西湖 UX，聚焦与消像散](../references.md#westlake-ux)
 
 <SciencePlate kind="spots" number="3.3" />
 

@@ -10,7 +10,7 @@ NPL 图 26 比较 TiN 平行槽。100 pA、12 nm 步长下，$1\,\mathrm{µs}\ti
 
 ## X/Y 重叠与局部剂量 {#overlap}
 
-**Pitch（扫描步长）**定义在相邻中心之间。采用直径 $d$ 的线性重叠定义时，$p_x=d(1-O_x)$、$p_y=d(1-O_y)$。重叠百分比按长度计算，和圆形共用面积不同。忽略图形边缘，在均匀点阵内部：
+**Pitch（扫描步长）** 定义在相邻中心之间。采用直径 $d$ 的线性重叠定义时，$p_x=d(1-O_x)$、$p_y=d(1-O_y)$。重叠百分比按长度计算，和圆形共用面积不同。忽略图形边缘，在均匀点阵内部：
 
 $$\Phi_{\text{pass}}\approx\frac{I\tau}{e p_xp_y}.$$
 
@@ -28,7 +28,7 @@ $$\Phi_{\text{pass}}\approx\frac{I\tau}{e p_xp_y}.$$
 
 ## Pattern 与扫描方向 {#patterns}
 
-**Rectangle** 表示给定矩形中的去除或沉积图形。**RCS（Regular Cross Section）** 在西湖案例中用于开槽形成截面。**CCS（Cleaning Cross Section）**用于薄片边界清理，方向影响哪些面最晚暴露、溅射物去向及边界保持。此处图解区分目标几何和访问顺序，准确的访问算法、深度权重和参数名单需相应软件手册。[西湖 UX，§7.3 与附表](../references.md#westlake-ux) · [NPL，双槽方向和再沉积](../references.md#npl143)
+**Rectangle** 表示给定矩形中的去除或沉积图形。**RCS（Regular Cross Section）** 在西湖案例中用于开槽形成截面。**CCS（Cleaning Cross Section）** 用于薄片边界清理，方向影响哪些面最晚暴露、溅射物去向及边界保持。此处图解区分目标几何和访问顺序，准确的访问算法、深度权重和参数名单需相应软件手册。[西湖 UX，§7.3 与附表](../references.md#westlake-ux) · [NPL，双槽方向和再沉积](../references.md#npl143)
 
 <SciencePlate kind="patterns" number="5.4" />
 
