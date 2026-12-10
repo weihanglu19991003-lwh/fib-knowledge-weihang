@@ -1,4 +1,4 @@
-type Path = [shape: string, ink: string]
+type Path = [shape: string, ink: string, directed?: true]
 type Label = [x: number, y: number, text: string]
 type Panel = { title: string; paths: Path[]; labels: Label[] }
 type Plate = { title: string; description: string; panels: Panel[] }
@@ -7,8 +7,8 @@ const panel = (title: string, paths: Path[], labels: Label[]): Panel => ({ title
 const slab: Path = ['M28 115H332V173H28Z', 'material']
 const cap: Path = ['M106 83H234V96H106Z', 'cap-material']
 const surface: Path = ['M28 115H332', 'surface']
-const sem: Path = ['M170 39V114l-4 -7m4 7l4 -7', 'sem']
-const ion: Path = ['M170 39V114l-4 -7m4 7l4 -7', 'ion']
+const sem: Path = ['M170 39V114', 'sem', true]
+const ion: Path = ['M170 39V114', 'ion', true]
 
 function interaction(title: string, kind: 'sem' | 'ion', span: number, depth: number) {
   return panel(title, [slab, surface, kind==='sem'?sem:ion,
@@ -32,9 +32,9 @@ function lamella(title: string, side: string, extra: Path[], note: string) {
   ], [[243,93,'保护层'],[18,195,note]])
 }
 
-function scan(title: string, arrows: string, note: string, boundary: string) {
+function scan(title: string, arrows: string[], note: string, boundary: string) {
   return panel(title, [
-    ['M38 64H321V164H38Z','material'],[arrows,'ion'],[boundary,'normal-line'],
+    ['M38 64H321V164H38Z','material'],...arrows.map((arrow): Path => [arrow,'ion',true]),[boundary,'normal-line'],
   ], [[19,193,note]])
 }
 
@@ -67,14 +67,17 @@ export const plates: Record<string, Plate> = {
   ]},
   mechanisms: {title:'电子与离子作用机制', description:'电子束用于激发成像和分析信号。Ga⁺ 向靶原子转移能量，可同时发生溅射、注入与次级信号发射。', panels:[
     panel('A · 电子束 SEM', [slab,surface,sem,
-      ['M170 116l-12 15 23 17 -12 23m1 -55l14 16 19 -9 15 -24','bse'],
-      ['M169 115l-20 -12 -8 -18m0 0l-1 7m1 -7l7 5','se']
-    ], [[23,76,'入射电子'],[230,97,'BSE'],[94,86,'SE'],[20,194,'散射与信号激发']]),
+      ['M170 116l-2 11-10 11 7 11-7 12 2 11','bse fine'],
+      ['M170 116l2 14 10 10 12 3 11-8 7-11 15-8 25-25','bse',true],
+      ['M169 121l-8-5-13-6-18-19','se',true],
+      ['M115 116H166','se fine'],
+    ], [[23,76,'入射电子'],[254,85,'BSE 返回'],[98,84,'浅表 SE'],[20,194,'每个折点示意一次改向，BSE 返回自由表面']]),
     panel('B · Ga⁺ 离子束 FIB', [slab,surface,ion,
-      ['M170 116l-16 18 -22 7m22 -7l8 20m8 -38l23 21 19 4m-19 -4l7 22m-7 -22l20 -22','ion'],
-      ['M213 116l22 -23l-2 7m2 -7l-7 2','instrument'],
-      ['M160 148h6v6h-6Z M199 152h6v6h-6Z','ion-dot']
-    ], [[22,76,'入射 Ga⁺'],[238,85,'溅射原子'],[20,194,'碰撞级联 · 橙色方点表示注入']])
+      ['M170 116l2 14-7 11 3 12-9 12','ion'],
+      ['M172 130l9 9 17-7 13-16 22-24','instrument',true],
+      ['M181 139l9 15-5 15m13-37l14 6 10 13m-57-10l-22 9-14-5m14 5-9 14','instrument fine'],
+      ['M157 163h4v4h-4Z','ion-dot']
+    ], [[22,76,'入射 Ga⁺'],[237,85,'靶原子逸出'],[95,169,'Ga 终止'],[20,194,'橙线 · 入射离子　细线 · 靶原子反冲级联']])
   ]},
   energy: {title:'入射能量与作用区域', description:'同一假想材料中的趋势。电子和 Ga⁺ 具有不同的相互作用机制，四幅图不能用来读取定量深度或横向比值。', panels:[
     interaction('A · SEM 较低入射能','sem',22,24), interaction('B · SEM 较高入射能','sem',63,45),
@@ -150,18 +153,21 @@ export const plates: Record<string, Plate> = {
     ], [[20,61,'Ga⁺ 入射'],[21,195,'橙色相：此例设定去除较慢']])
   ]},
   patterns: {title:'Rectangle、RCS 与 CCS', description:'概念图抽离了厂商软件的精确实现。箭头和平台表示访问顺序与深度分布差异，具体模式依据 Application File 和软件版本。', panels:[
-    scan('A · Rectangle','M48 88H304l-7 -4m7 4l-7 4M304 112H48l7 -4m-7 4l7 4M48 136H304l-7 -4m7 4l-7 4','目标矩形内部进行重复去除','M38 154H321'),
-    scan('B · RCS','M55 87H118V106H180V126H246V147H300','示意开槽，形成可观察的新截面','M304 65V164'),
-    scan('C · CCS','M61 88H281l-7 -4m7 4l-7 4M102 112H281l-7 -4m7 4l-7 4M145 137H281l-7 -4m7 4l-7 4','示意逐行靠近待清理边界','M300 65V164')
+    scan('A · Rectangle',['M48 88H304', 'M304 112H48', 'M48 136H304'],'目标矩形内部进行重复去除','M38 154H321'),
+    scan('B · RCS',['M55 87H118V106H180V126H246V147H300'],'示意开槽，形成可观察的新截面','M304 65V164'),
+    scan('C · CCS',['M61 88H281', 'M102 112H281', 'M145 137H281'],'示意逐行靠近待清理边界','M300 65V164')
   ]},
   oppositeCcs: {title:'薄片两侧的 CCS 扫描方向', description:'图纸只规定相对方向。将保护层和待清理边界映射到当前视图，再依据当地 SOP 对照 UI。西湖附表列出同一案例两面的相反方向。', panels:[
-    panel('相对于薄片两面的扫描', [
-      ['M151 62H210V161H151Z','material'], ['M145 50H216V62H145Z','cap-material'],
-      ['M31 76H131V157H31Z M230 76H330V157H230Z','column-body'],
-      ['M50 96H118l-7 -4m7 4l-7 4M50 127H118l-7 -4m7 4l-7 4','ion'],
-      ['M308 96H242l7 -4m-7 4l7 4M308 127H242l7 -4m-7 4l7 4','ion'],
-      ['M151 65V163M210 65V163','guide-line']
-    ], [[18,192,'A 面 → 清理边界'],[216,192,'清理边界 ← B 面']])
+    panel('保留薄片，分别从两侧开槽', [
+      ['M27 105l77-42h227l-76 42Z','thermal-top'],
+      ['M27 105h228v53H27Z','thermal-front'], ['M255 105l76-42v51l-76 44Z','thermal-side'],
+      ['M49 103l63-34h55l-63 34Z M174 103l63-34h70l-63 34Z','tem-trench'],
+      ['M112 104l63-35h58l-64 35Z','thermal-top'],
+      ['M111 99l65-36h52l-63 36Z M111 99h54v5h-54Z','cap-material'],
+      ['M145 85l39-21h14l-39 20Z','electron-cloud'],
+      ['M74 102l44-19','ion',true], ['M228 101l-30-16','ion',true],
+      ['M167 104v54m60-87v33','guide-line'],
+    ], [[16,181,'A 面向保留面推进'],[195,181,'B 面使用反向前沿'],[20,200,'青蓝区域 · ROI　浅棕 · 保护层　深灰 · 两侧槽底']])
   ]},
   tem: {title:'从定位、转移到两面减薄与清理', description:'阶段间逐次复核 ROI、截面厚度和两面损伤。尺寸为工艺示意，不表示设备接受范围。', panels:[
     lamella('A · 粗减薄','L246 166H94',[['M42 107H93l-7 -4m7 4l-7 4','ion']],'保留足够几何余量与机械支撑'),

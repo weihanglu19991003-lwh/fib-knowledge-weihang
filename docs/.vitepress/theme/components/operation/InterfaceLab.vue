@@ -36,8 +36,36 @@ const runs = computed(() =>
       ),
 )
 const grow = ref(1)
-const y = (h: number) =>
-  62 + (75 * h * grow.value) / Math.max(v.z, ...runs.value.map((r) => r.hB))
+const depthY = (h: number) =>
+  78 + (58 * h * grow.value) / Math.max(v.z, ...runs.value.map((r) => r.hB))
+type Point = [x: number, y: number]
+const rear = ([x, y]: Point): Point => [x + 17, y - 12]
+const polygon = (...points: Point[]) => 'M' + points.join('L') + 'Z'
+const baseY = 160
+const firstX = 26
+const lastX = 317
+const blocks = computed(() => runs.value.map((r) => {
+  const seam = firstX + (lastX - firstX) * v.fraction
+  const elevations = [depthY(r.hA), depthY(r.hB)]
+  const sides = [firstX, seam, lastX]
+  const phases = elevations.map((height, i) => {
+    const a: Point = [sides[i], height]
+    const b: Point = [sides[i + 1], height]
+    const base: Point = [b[0], baseY]
+    return {
+      front: polygon(a, b, base, [a[0], baseY]),
+      top: polygon(a, b, rear(b), rear(a)),
+      end: polygon(b, rear(b), rear(base), base),
+    }
+  })
+  const [a, b] = elevations
+  const upper: Point = [seam, a]
+  const lower: Point = [seam, b]
+  return {
+    phases,
+    exposedStep: a < b ? polygon(upper, rear(upper), rear(lower), lower) : '',
+  }
+}))
 </script>
 <template>
   <section class="op-box">
@@ -77,7 +105,7 @@ const y = (h: number) =>
       <svg
         v-for="(r, i) in runs"
         :key="i"
-        viewBox="0 0 360 174"
+        viewBox="0 0 360 197"
         class="scientific-svg"
         role="img"
         :aria-label="i ? '分区补偿' : '统一剂量'"
@@ -85,57 +113,17 @@ const y = (h: number) =>
         <text x="15" y="24" class="panel-title">
           {{ i ? 'B · 分区剂量' : 'A · 统一剂量' }}　{{ pair }}
         </text>
-        <path d="M25 62H330" class="guide-line" />
-        <path
-          :d="'M25 ' + y(r.hA) + 'H' + (25 + 305 * v.fraction) + 'V148H25Z'"
-          class="material"
-        />
-        <path
-          :d="
-            'M' +
-            (25 + 305 * v.fraction) +
-            ' ' +
-            y(r.hB) +
-            'H330V148H' +
-            (25 + 305 * v.fraction) +
-            'Z'
-          "
-          class="cap-material"
-        />
-        <path
-          :d="'M25 ' + y(r.hA) + 'l9-8h' + 305 * v.fraction + 'l-9 8Z'"
-          class="material"
-        />
-        <path
-          :d="'M' + (25 + 305 * v.fraction) + ' ' + y(r.hB) + 'l9-8H339l-9 8Z'"
-          class="cap-material"
-        />
-        <path
-          v-for="n in 5"
-          :d="
-            'M' +
-            (25 + (305 * v.fraction * n) / 6) +
-            ' ' +
-            (y(r.hA) - 1) +
-            'l7-6'
-          "
-          class="sem fine"
-        />
-        <path
-          v-for="n in 5"
-          :d="
-            'M' +
-            (25 + 305 * v.fraction + (305 * (1 - v.fraction) * n) / 6) +
-            ' ' +
-            (y(r.hB) - 1) +
-            'l7-6'
-          "
-          class="ion fine"
-        />
+        <path d="M26 78H317l17-12" class="guide-line" />
+        <path :d="blocks[i].phases[1].end" class="interface-b interface-side" />
+        <g v-for="(phase, j) in blocks[i].phases" :key="j" :class="j ? 'interface-b' : 'interface-a'">
+          <path :d="phase.front" class="interface-front" />
+          <path :d="phase.top" class="interface-top" />
+        </g>
+        <path v-if="blocks[i].exposedStep" :d="blocks[i].exposedStep" class="interface-a interface-side" />
         <text x="25" y="48" class="small">
           A {{ f(r.qA) }} · B {{ f(r.qB) }} nC/µm²
         </text>
-        <text x="25" y="168" class="small">
+        <text x="25" y="183" class="small">
           界面台阶 {{ f((r.hA - r.hB) * grow) }} µm　当前开束
           {{ f(r.time * grow) }} s
         </text>
@@ -156,7 +144,7 @@ const y = (h: number) =>
     >
     <p class="op-note">
       两种 K
-      均为假设输入。示意截面只画新表面，忽略束尾、再沉积和界面邻域，应力估算不含局部集中系数。
+      均为假设输入。虚线标记加工前表面，两个截面共用深度比例及底部基线。应力估算忽略局部集中效应。
     </p>
   </section>
 </template>

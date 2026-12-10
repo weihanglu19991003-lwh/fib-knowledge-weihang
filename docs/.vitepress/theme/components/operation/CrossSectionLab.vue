@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { computed, onUnmounted, ref } from 'vue'
+import ArrowHead from '../figures/ArrowHead.vue'
+import { computed, onUnmounted, ref, useId } from 'vue'
 const frame = ref(0),
   reverse = ref(false),
   playing = ref(false)
@@ -22,8 +23,19 @@ function play() {
   timer = setInterval(step, 200)
 }
 onUnmounted(stop)
-const x = computed(() => 74 + frame.value * 9)
-const depth = computed(() => (frame.value === 0 ? 0 : 49))
+const x = computed(() => 74 + frame.value * 8.9)
+const opening = useId()
+const direction = opening + '-direction'
+const depth = computed(() => (frame.value ? 44 : 0))
+const ledge = 24,
+  dip = 17,
+  end = 324,
+  top = 114,
+  bottom = 185
+function face(a: number, b: number, y: number) {
+  return `M${a} ${y}H${b}l${ledge} -${dip}H${a + ledge}Z`
+}
+const floor = computed(() => top + depth.value)
 const bank = computed(() => Math.min(15, frame.value))
 function advanceOne() {
   stop()
@@ -43,67 +55,62 @@ function reset() {
       role="img"
       aria-label="扫描前沿、槽底、保护层及再沉积的截面序列"
     >
+      <defs><ArrowHead :id="direction" /></defs>
       <text x="15" y="23" class="panel-title">沿扫描方向的截面</text>
       <g :transform="reverse ? 'translate(360 0) scale(-1 1)' : ''">
         <path
-          :d="'M24 121H74v' + depth + 'H' + x + 'V121H336V187H24Z'"
-          class="material"
+          :d="`M${end} ${top}l${ledge} -${dip}V${bottom - dip}l-${ledge} ${dip}Z`"
+          class="thermal-side"
         />
         <path
-          :d="
-            'M24 121l15-14h50l-15 14Z M' +
-            x +
-            ' 121l15-14h' +
-            (336 - x) +
-            'l-15 14Z'
-          "
-          class="material"
+          :d="`M24 ${top}H74V${floor}H${x}V${top}H${end}V${bottom}H24Z`"
+          class="thermal-front"
         />
+        <path v-if="!frame" :d="face(24, end, top)" class="thermal-top" />
+        <g v-else>
+          <clipPath :id="opening">
+            <rect x="74" :y="top - dip" :width="x - 74" :height="dip + depth" />
+          </clipPath>
+          <g :clip-path="'url(#' + opening + ')'">
+            <path
+              :d="`M${74 + ledge} ${top - dip}H${x + ledge}V${floor - dip}H${74 + ledge}Z`"
+              class="thermal-side"
+            />
+            <path :d="face(74, x, floor)" class="thermal-top" />
+            <path
+              :d="`M74 ${top}l${ledge} -${dip}v${depth}l-${ledge} ${dip}Z`"
+              class="thermal-side"
+            />
+            <path
+              v-for="n in 6"
+              :key="n"
+              :d="`M${74 + (n * (x - 74)) / 7} ${floor}l${ledge} -${dip}`"
+              class="guide-line"
+            />
+          </g>
+          <path :d="face(24, 74, top)" class="thermal-top" />
+          <path :d="face(x, end, top)" class="thermal-top" />
+        </g>
         <path
-          v-if="frame"
-          :d="
-            'M74 170l15-14h' +
-            (x - 74) +
-            'l-15 14Z M' +
-            x +
-            ' 121l15-14v49l-15 14Z'
-          "
-          class="column-body"
+          d="M265 108h39v6h-39Z M304 108l24-17v6l-24 17Z"
+          class="cap-material"
         />
+        <path :d="face(265, 304, 108)" class="cap-material" />
+        <path d="M278 114v71" class="bse dashed" />
+        <path :d="`M${x - 19} 43L${x + 8} 109`" class="ion" :marker-end="'url(#' + direction + ')'" />
         <path
-          v-for="n in Math.min(12, frame)"
-          :d="
-            'M' +
-            (74 + ((x - 74) * n) / (Math.min(12, frame) + 1)) +
-            ' 170l15-14'
-          "
-          class="guide-line"
-        />
-        <path d="M259 114l15-14h39l-15 14Z" class="cap-material" />
-        <path d="M259 114h39v7h-39Z" class="cap-material" />
-        <path d="M268 121v66" class="bse dashed" />
-        <path :d="'M' + (x - 14) + ' 45l14 70m-5 -7l5 7 1 -9'" class="ion" />
-        <path
-          v-if="frame > 0"
-          :d="
-            'M' +
-            (x - 2) +
-            ' 164Q' +
-            (x - 29) +
-            ' 102 ' +
-            Math.max(74, x - 65) +
-            ' 140'
-          "
-          class="ion dashed"
+          v-if="x - 74 >= 25"
+          :d="`M${x - 3} 154Q${x - 26} ${101 - bank} ${Math.max(77, x - 62)} 139`"
+          class="bse dashed"
         />
         <path
           v-if="frame > 0"
-          :d="'M74 170v-' + bank + 'l' + bank + ' ' + bank + 'Z'"
+          :d="`M74 ${floor}v-${bank}l${bank} ${bank}Z`"
           class="damage-fill"
         />
       </g>
       <text x="15" y="208" class="small">
-        橙色 · 离子与逸出路径　蓝虚线 · ROI　棕色 · 保护层
+        橙 · 入射离子　蓝紫虚线 · 逸出和 ROI　棕 · 保护层
       </text>
     </svg>
     <div class="op-actions">

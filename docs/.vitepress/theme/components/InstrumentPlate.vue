@@ -1,4 +1,8 @@
 <script setup lang="ts">
+import { useId } from 'vue'
+import ArrowHead from './figures/ArrowHead.vue'
+import TemWorkflow from './figures/TemWorkflow.vue'
+const direction = useId()
 defineProps<{ kind: string }>()
 const detectors = [
   ['ETD', '侧向收集', 'SE', 'se'],
@@ -9,13 +13,6 @@ const detectors = [
   ['MD', '柱内收集', 'BSE', 'bse'],
   ['ABS / CBS', '西湖 UX 配置', 'BSE', 'bse'],
   ['STEM 3+', '薄样下方', 'BF / DF / HAADF', 'sem'],
-]
-const workflow = [
-  '定位与保护层',
-  '开槽与预减薄',
-  '释放与转移',
-  '上网与交替减薄',
-  '低能清理与检查',
 ]
 </script>
 <template>
@@ -205,113 +202,14 @@ const workflow = [
         />
       </g>
       <path d="M101 82q10-11 18 3-10 5-18-3Z" class="damage-fill" />
-      <path d="M76 31l20 41m-6-5 6 5v-8" class="ion" />
+      <defs><ArrowHead :id="direction + '-curtain'" /></defs>
+      <path d="M76 31l20 41" class="ion" :marker-end="'url(#' + direction + '-curtain)'" />
       <path d="M114 85l142-37" class="guide-line" />
       <text x="258" y="49" class="small">硬质夹杂</text>
       <text x="15" y="204" class="small">
         保护层下方的前缘起伏可沿加工方向延伸
       </text>
     </svg>
-    <svg
-      v-else
-      v-for="(title, i) in workflow"
-      :key="title"
-      viewBox="0 0 318 230"
-      class="scientific-svg"
-      role="img"
-      :aria-label="title"
-    >
-      <text x="16" y="29" class="panel-title">{{ title }}</text>
-      <g v-if="i < 2">
-        <path d="M32 113l86-50 157 34-83 55Z" class="cavity" />
-        <path d="M32 113l160 39v40L32 153Z" class="material" />
-        <path d="M192 152l83-55v39l-83 56Z" class="shell" />
-        <path
-          v-if="i === 1"
-          d="M72 111l24-14 116 25-22 16Z M129 85l18-11 111 23-17 12Z"
-          class="tem-trench"
-        />
-        <path
-          v-if="i === 1"
-          d="M96 97l116 25-7 5-116-25ZM147 74l111 23-6 5-111-24Z"
-          class="material"
-        />
-        <path d="M112 106l30-17 93 20-29 19Z" class="cap-material" />
-        <path d="M144 107l32-7 19 4-31 7Z" class="electron-cloud" />
-        <path
-          :d="
-            i === 0
-              ? 'M242 59l-42 24-19 17 24-13 42-22Z'
-              : 'M101 61l23 44m-7-5 7 5v-8'
-          "
-          :class="i === 0 ? 'cap-material' : 'ion'"
-        />
-        <path d="M181 113l62 46h43" class="annotation" />
-        <text x="247" y="174" class="small">ROI</text>
-      </g>
-      <g v-else>
-        <path
-          v-if="i >= 3"
-          d="M35 160l26-14 20 6v-42l18-8v50l28 9 27-8v15l-46 18-73-16Z"
-          class="cap-material"
-        />
-        <path
-          :d="
-            i === 2
-              ? 'M93 101l141-30 15 9-143 34Z M93 101l13 13v58l-13-12Z M106 114l143-34v58l-143 34Z'
-              : 'M89 113l148-36 7 5-148 36Z M89 113l7 5v61l-7-6Z M96 118l148-36v61l-148 36Z'
-          "
-          class="material"
-        />
-        <path
-          :d="
-            i === 2
-              ? 'M93 101l141-30 15 9-143 34Z'
-              : 'M89 113l148-36 7 5-148 36Z'
-          "
-          class="cap-material"
-        />
-        <path
-          v-if="i === 2"
-          d="M24 54l53 22 31 25-45-15-44-23Z"
-          class="shell"
-        />
-        <path
-          v-if="i === 2"
-          d="M98 113q6-12 13-7l3 14-13 7Z"
-          class="damage-fill"
-        />
-        <path v-if="i === 2" d="M113 121l44-13h28" class="annotation" />
-        <text v-if="i === 2" x="186" y="111" class="small">焊接点</text>
-        <path
-          v-if="i >= 3"
-          d="M91 116l13-5 5 50-8 14-10-7Z"
-          class="damage-fill"
-        />
-        <path
-          v-if="i === 3"
-          d="M217 54l-20 40m1-9-1 9 7-5 M141 63l8 42m-5-7 5 7 2-9"
-          class="ion"
-        />
-        <path
-          v-if="i === 4"
-          d="M141 126l75-20v32l-75 20Z"
-          class="electron-cloud"
-        />
-        <path v-if="i === 4" d="M260 64l-41 41m10-3-10 3 2-9" class="ion" />
-        <text v-if="i === 4" x="197" y="176" class="small">电子透明区</text>
-      </g>
-      <text x="16" y="214" class="small">
-        {{
-          [
-            '沉积层应跨过目标边界',
-            '双槽暴露侧壁，保留连接',
-            '先焊接，再切断剩余支撑',
-            '用两侧路径逐步缩小厚度',
-            '优先去掉前序受损表层',
-          ][i]
-        }}
-      </text>
-    </svg>
+    <TemWorkflow v-else />
   </div>
 </template>

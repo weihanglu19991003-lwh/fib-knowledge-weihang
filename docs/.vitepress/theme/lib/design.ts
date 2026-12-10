@@ -160,13 +160,16 @@ export function makeDesign(d: Design) {
       )
         throw Error('界面位置或驻留倍率无效')
     }
-    paths = [g.d.path, ...(cup ? [g.armPath] : [])]
-    const contours = paths.map(edges)
+    paths = [g.outline, ...(g.hole ? [g.hole] : [])]
+    const outside = edges(g.outline)
+    const hole = g.hole ? edges(g.hole) : null
     width = 2 * g.outer + 4 * v.margin
     height = g.floor - g.top + 4 * v.margin
     cy = (g.floor + g.top) / 2
-    distance = (x, y) =>
-      Math.min(...contours.map((e) => clearance(x, y, e))) - 0.0002
+    distance = (x, y) => {
+      const body = clearance(x, y, outside)
+      return (hole ? Math.max(body, -clearance(x, y, hole)) : body) - 0.0002
+    }
   }
   const nx = Math.ceil(width / step),
     ny = Math.ceil(height / step)

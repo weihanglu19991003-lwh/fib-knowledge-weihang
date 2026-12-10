@@ -1,4 +1,7 @@
 <script setup lang="ts">
+import { useId } from 'vue'
+import ArrowHead from './figures/ArrowHead.vue'
+const direction = useId()
 defineProps<{ kind: 'patterns' | 'redeposition' | 'aperture' }>()
 
 const patterns = [
@@ -46,6 +49,7 @@ const redeposit = [
         role="img"
         :aria-label="p.label + ' · ' + p.purpose"
       >
+        <defs><ArrowHead :id="direction + i" :size="10" /></defs>
         <text x="20" y="30" class="strong">{{ p.label }}</text>
         <text x="20" y="51" class="small">{{ p.purpose }}</text>
         <path d="M30 130l98-66 198 31-90 73Z" class="cavity" />
@@ -67,11 +71,11 @@ const redeposit = [
             :d="'M' + (86 + n * 9) + ' ' + (113 - n * 6) + 'l163 22'"
             class="ion fine"
           />
-          <path d="M198 119l12 1-7-7m7 7-9 3" class="ion" />
+          <path d="M180 116l30 4" class="ion" :marker-end="'url(#' + direction + i + ')'" />
         </g>
         <g v-else-if="i === 1">
           <path d="M112 125l33-24 138 19-35 23Z" class="machining-zone" />
-          <path d="M219 60v58m-5-9 5 9 5-9" class="ion beam" />
+          <path d="M219 60v58" class="ion beam" :marker-end="'url(#' + direction + i + ')'" />
           <path
             d="M150 153q-9-28-27-32M159 155q1-42 18-52"
             class="bse dashed"
@@ -83,7 +87,7 @@ const redeposit = [
             d="M125 105l163 21m-174-14 164 21m-175-13 165 21"
             class="guide-line"
           />
-          <path d="M191 135l42-29m-11 1 11-1-4 9" class="ion beam" />
+          <path d="M191 135l42-29" class="ion beam" :marker-end="'url(#' + direction + i + ')'" />
           <path d="M149 80l152 19" class="sem fine" />
         </g>
         <text x="20" y="245" class="small">{{ p.extent }}</text>
@@ -97,17 +101,7 @@ const redeposit = [
       aria-label="敞开槽中的射流逸出和深槽内的回沉积"
     >
       <defs>
-        <marker
-          id="redeposit-arrow"
-          viewBox="0 0 10 10"
-          markerWidth="7"
-          markerHeight="7"
-          refX="8.5"
-          refY="5"
-          orient="auto"
-        >
-          <path d="M0 0l10 5-10 5 2-5Z" fill="context-stroke" />
-        </marker>
+        <ArrowHead :id="direction + '-escape'" :size="10" />
         <pattern
           id="section-hatch"
           width="6"
@@ -139,23 +133,25 @@ const redeposit = [
         stroke-width=".65"
       />
       <path
-        d="M118 94v79M316 93v130"
+        v-for="beam in ['M118 94v83', 'M316 93v136']"
+        :key="beam"
+        :d="beam"
         class="ion beam"
-        marker-end="url(#redeposit-arrow)"
+        :marker-end="'url(#' + direction + '-escape)'"
       />
       <path
         v-for="trajectory in escape"
         :key="trajectory"
         :d="trajectory"
         class="bse fine"
-        marker-end="url(#redeposit-arrow)"
+        :marker-end="'url(#' + direction + '-escape)'"
       />
       <path
         v-for="trajectory in redeposit"
         :key="trajectory"
         :d="trajectory"
         class="bse fine"
-        marker-end="url(#redeposit-arrow)"
+        :marker-end="'url(#' + direction + '-escape)'"
       />
       <path d="M363 164q-10 10-12 24t12 38Z" class="damage-fill" />
       <path d="M368 199h38" class="annotation" />

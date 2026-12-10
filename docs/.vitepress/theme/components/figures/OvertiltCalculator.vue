@@ -1,7 +1,9 @@
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, useId } from 'vue'
 import { taper } from '../../lib/models'
+import ArrowHead from './ArrowHead.vue'
 import type { FigureValues } from '../../lib/figure-config'
+const direction = useId()
 const props = defineProps<{ v: FigureValues }>()
 const panels = computed(() => {
   const { h, angle, comp } = props.v
@@ -25,6 +27,7 @@ const format = (value: number) => Number(value.toPrecision(4))
 <template>
   <div class="figure-panels">
     <svg v-for="(panel,index) in panels" :key="panel.title" viewBox="0 0 360 302" class="scientific-svg" role="img" :aria-label="panel.title">
+      <defs><ArrowHead :id="direction + index" /></defs>
       <title>{{ panel.title }}的双侧薄片截面</title>
       <text x="18" y="25" class="panel-title">{{ panel.title }}</text>
       <path :d="`M124 90V${109+panel.heightPx}M208 90V${109+panel.heightPx}`" class="guide-line"/>
@@ -43,7 +46,7 @@ const format = (value: number) => Number(value.toPrecision(4))
       <path :d="`M283 100V${99+panel.heightPx}m-4 ${-panel.heightPx+1}h8m-8 ${panel.heightPx-1}h8`" class="dimension"/>
       <text x="289" :y="104+panel.heightPx/2" class="small">{{ v.h }} µm</text>
       <g :transform="`rotate(${-panel.compensation},75,144)`" :data-graphic="index?'compensation-ray':undefined">
-        <path d="M75 89V144l-5 -8m5 8l5 -8" class="ion"/>
+        <path d="M75 89V144" class="ion" :marker-end="'url(#' + direction + index + ')'"/>
       </g>
       <text x="19" y="77" class="small ion-label">Ga⁺</text>
       <text x="18" y="264" class="small">α {{ v.angle }}° · β {{ panel.compensation }}° · 残余 {{ format(panel.residual) }}°</text>

@@ -1,11 +1,17 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import ArrowHead from './figures/ArrowHead.vue'
+import { electronEnvelope, electronCore, electronPaths, backscatter } from '../lib/scattering'
+import { computed, ref, useId } from 'vue'
 defineProps<{ kind: 'electron' | 'ion' | 'current' | 'lens' }>()
 const equal = ref(false)
+const direction = useId()
 const layers = [
-  { name: '低入射能', width: 44, depth: 67 },
-  { name: '高入射能', width: 79, depth: 121 },
+  { name: '低入射能', factor: 0.42 },
+  { name: '高入射能', factor: 0.83 },
 ]
+const cascadeEnvelope = 'M0 0C-6 18-30 37-33 59C-36 81-18 91 3 94C27 94 39 73 26 49C15 28 7 19 0 0Z'
+const ionTrack = 'M0 0L2 19-5 32 2 47-8 59-3 73-7 85'
+const recoilPaths = 'M2 19L14 29 22 23 30 14 34 0M14 29L20 48 14 66M-5 32L-16 38-22 53-28 61M2 47L11 58 8 71'
 const currents = computed(() => [
   { pa: 20, t: 10, core: 12, tail: 46, tailFraction: 0.09 },
   { pa: 100, t: equal.value ? 2 : 10, core: 27, tail: 81, tailFraction: 0.16 },
@@ -57,88 +63,39 @@ const lensModes = [
           :aria-label="item.name + ' 相互作用截面'"
         >
           <text x="17" y="27" class="strong">{{ item.name }}</text>
-          <path class="material" d="M18 77l76-19h174l14 19v145H18Z" />
-          <path d="M18 77h264M94 58l-12 19" class="instrument" />
+          <defs><ArrowHead :id="direction + i" /></defs>
+          <path d="M18 81h264v141H18Z" class="material" />
+          <path d="M18 81l55-19h197l12 19Z" class="thermal-top" />
+          <path d="M18 81h264" class="surface" />
           <path
-            :d="
-              'M150 79C' +
-              (150 - item.width) +
-              ' 109 ' +
-              (150 - item.width) +
-              ' ' +
-              (78 + item.depth) +
-              ' 150 ' +
-              (78 + item.depth) +
-              'S' +
-              (150 + item.width) +
-              ' 111 150 79Z'
-            "
-            :class="kind === 'ion' ? 'damage-fill' : 'electron-cloud'"
-          />
-          <path
-            d="M150 36v48m-4-9 4 9 4-9"
+            d="M150 37V81"
             :class="kind === 'ion' ? 'ion beam' : 'sem beam'"
+            :marker-end="'url(#' + direction + i + ')'"
           />
-          <g v-if="kind === 'electron'">
-            <path
-              v-for="(a, j) in [-0.8, -0.36, 0.32, 0.76]"
-              :key="a"
-              :d="
-                'M150 80q' +
-                a * item.width +
-                ' ' +
-                item.depth * 0.55 +
-                ' ' +
-                a * item.width * 0.55 +
-                ' ' +
-                item.depth * (0.58 + j * 0.09) +
-                't' +
-                -a * item.width * 0.8 +
-                ' ' +
-                -item.depth * 0.17
-              "
-              class="sem fine"
-            />
-            <path d="M155 87Q201 90 204 45" class="bse signal-path" />
-            <path d="M144 80Q114 70 110 45" class="se signal-path" />
-            <text x="208" y="50" class="small">BSE</text>
-            <text x="83" y="43" class="small">SE</text>
+          <template v-if="kind === 'electron'">
+            <g :transform="'translate(150 81) scale(' + item.factor + ')'">
+              <path :d="electronEnvelope" class="electron-cloud" />
+              <path :d="electronCore" class="scattering-core" />
+              <path v-for="path in electronPaths" :key="path" :d="path" class="sem fine" />
+              <path :d="backscatter" class="bse" />
+            </g>
+            <path :d="`M${150+56*item.factor} 81Q204 65 216 49`" class="bse" :marker-end="'url(#' + direction + i + ')'" />
+            <path :d="`M${150-7*item.factor} ${81+9*item.factor}Q123 76 106 54`" class="se" :marker-end="'url(#' + direction + i + ')'" />
+            <text x="223" y="49" class="small">BSE</text>
+            <text x="82" y="48" class="small">SE</text>
             <text x="25" y="241" class="small">浅表逃逸层 · 内部散射区</text>
-          </g>
-          <g v-else>
-            <path
-              v-for="a in [-1, -0.55, 0.45, 0.9]"
-              :key="a"
-              :d="
-                'M150 84l' +
-                a * item.width * 0.27 +
-                ' ' +
-                item.depth * 0.37 +
-                ' ' +
-                a * item.width * 0.41 +
-                ' ' +
-                item.depth * 0.25 +
-                'm' +
-                -a * item.width * 0.35 +
-                ' ' +
-                -item.depth * 0.19 +
-                'l' +
-                -a * item.width * 0.37 +
-                ' ' +
-                item.depth * 0.19
-              "
-              class="ion fine"
-            />
-            <path d="M159 82l30-34m-11 4 11-4-4 11M143 84l-25-28" class="ion" />
-            <path
-              :d="'M145 ' + (75 + item.depth) + 'h10m-5-5v10'"
-              class="instrument"
-            />
-            <text x="194" y="49" class="small">溅射原子</text>
-            <text x="25" y="241" class="small">
-              分支 · 碰撞级联　十字 · 终止位置示意
-            </text>
-          </g>
+          </template>
+          <template v-else>
+            <g :transform="'translate(150 81) scale(' + item.factor + ' ' + (1.45 * item.factor) + ')'">
+              <path :d="cascadeEnvelope" class="ion-cloud" />
+              <path :d="recoilPaths" class="instrument fine" />
+              <path :d="ionTrack" class="ion" />
+              <circle cx="-7" cy="85" r="2.9" class="ion-dot" />
+            </g>
+            <path :d="`M${150+34*item.factor} 81L200 51`" class="instrument" :marker-end="'url(#' + direction + i + ')'" />
+            <text x="206" y="49" class="small">溅射原子</text>
+            <text x="25" y="241" class="small">灰线 · 反冲级联　橙点 · 离子终止</text>
+          </template>
         </svg>
       </div>
       <figcaption>
@@ -216,17 +173,7 @@ const lensModes = [
           :aria-label="m.name + ' 磁场及信号路径'"
         >
           <defs>
-            <marker
-              :id="'lens-direction-' + i"
-              viewBox="0 0 10 10"
-              markerWidth="7"
-              markerHeight="7"
-              refX="8"
-              refY="5"
-              orient="auto"
-            >
-              <path d="M0 0l10 5-10 5 2-5Z" fill="context-stroke" />
-            </marker>
+            <ArrowHead :id="direction + '-lens' + i" />
           </defs>
           <text x="16" y="28" class="strong">{{ m.name }}</text>
           <path
@@ -266,13 +213,13 @@ const lensModes = [
                   : 'M140 215Q199 177 226 172'
             "
             :class="[i === 2 ? 'bse' : 'se', 'signal-path']"
-            :marker-end="'url(#lens-direction-' + i + ')'"
+            :marker-end="'url(#' + direction + '-lens' + i + ')'"
           />
           <path
             v-if="i === 2"
             d="M140 215l92-57"
             class="ion dashed"
-            :marker-end="'url(#lens-direction-' + i + ')'"
+            :marker-end="'url(#' + direction + '-lens' + i + ')'"
           />
           <text :x="i === 1 ? 178 : 197" :y="i === 1 ? 82 : 135" class="small">
             {{ m.label }}

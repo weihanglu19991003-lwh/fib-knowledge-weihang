@@ -51,18 +51,9 @@ const sections = computed(() => {
     const cx = 91 + i * 175,
       t = (v.top * scale) / 2
     return {
-      path:
-        'M' +
-        (cx - t) +
-        ' 62H' +
-        (cx + t) +
-        'L' +
-        (cx + t + b * scale) +
-        ' ' +
-        (62 + height) +
-        'H' +
-        (cx - t - a * scale) +
-        'Z',
+      path: `M${cx - t} 62H${cx + t}L${cx + t + b * scale} ${62 + height}H${cx - t - a * scale}Z`,
+      cap: `M${cx - t} 55H${cx + t}l10 -6H${cx - t + 10}Z M${cx + t} 55l10 -6v7l-10 6Z`,
+      side: `M${cx + t} 62l10 -6L${cx + t + b * scale + 10} ${56 + height}l-10 6Z`,
       cx,
       t,
       left: cx - t - a * scale,
@@ -83,7 +74,7 @@ const sections = computed(() => {
     <template v-if="r">
       <svg
         v-if="r.possible"
-        viewBox="0 0 360 191"
+        viewBox="0 0 360 208"
         role="img"
         aria-label="实测截面和分别补偿两侧后的几何预测"
         class="scientific-svg"
@@ -92,43 +83,9 @@ const sections = computed(() => {
           <text :x="sec.cx" y="25" text-anchor="middle" class="panel-title">
             {{ i ? '两面独立补偿' : '初始对称反演' }}
           </text>
-          <path :d="sec.path" class="material" />
-          <path
-            :d="
-              'M' +
-              (sec.cx + sec.t) +
-              ' 62l9-7 ' +
-              (sec.right - sec.cx - sec.t) +
-              ' ' +
-              sec.height +
-              'l-9 7Z'
-            "
-            class="column-body"
-          />
-          <path
-            :d="
-              'M' +
-              sec.left +
-              ' ' +
-              (68 + sec.height) +
-              'v8m0-4H' +
-              sec.right +
-              'm0-4v8'
-            "
-            class="dimension fine"
-          />
-          <path
-            :d="
-              'M' +
-              (sec.cx - sec.t) +
-              ' 63v26m0-5q' +
-              (sec.left - sec.cx + sec.t) * 0.11 +
-              ' 1 ' +
-              (sec.left - sec.cx + sec.t) * 0.22 +
-              ' 0'
-            "
-            class="ion fine"
-          />
+          <path :d="sec.side" class="thermal-side" />
+          <path :d="sec.path" class="thermal-front" />
+          <path :d="sec.cap" class="cap-material" />
           <rect
             :x="sec.cx - sec.t"
             y="55"
@@ -137,10 +94,14 @@ const sections = computed(() => {
             class="cap-material"
           />
           <path
+            :d="`M${sec.left} ${67 + sec.height}v7m0-3.5H${sec.right}m0-3.5v7`"
+            class="dimension fine"
+          />
+          <path
             :d="'M' + sec.cx + ' 47V' + (72 + sec.height)"
             class="guide-line"
           />
-          <text :x="sec.cx" y="180" text-anchor="middle">
+          <text :x="sec.cx" y="194" text-anchor="middle">
             {{ i ? f(r.after) : f(v.bottom) }} nm
           </text>
         </g>

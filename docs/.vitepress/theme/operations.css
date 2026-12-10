@@ -240,4 +240,26 @@
 .knowledge-plate .plan-view svg.stage-map { max-width:560px; margin:auto; }
 .knowledge-plate .plan-view svg.detector-segments { max-width:345px; }
 .scientific-svg .specimen-side { fill:color-mix(in srgb,var(--fib-material) 76%,var(--fib-ink)); stroke:none; }
+.scientific-svg .ptp-arrow { fill:none; stroke:var(--fib-load); stroke-width:2; stroke-linejoin:round; }
 .scientific-svg .tem-trench { fill:color-mix(in srgb,var(--fib-material) 70%,var(--fib-ink)); stroke:var(--fib-ink); stroke-width:1; }
+.scientific-svg .thermal-front,.scientific-svg .thermal-side,.scientific-svg .thermal-top,.scientific-svg .thermal-weld { stroke:var(--fib-ink);stroke-width:1;stroke-linejoin:round; }
+.scientific-svg .thermal-front { fill:var(--fib-material); }
+.scientific-svg .thermal-side { fill:color-mix(in srgb,var(--fib-material) 83%,var(--fib-ink)); }
+.scientific-svg .thermal-top { fill:color-mix(in srgb,var(--fib-material) 52%,var(--fib-paper)); }
+.scientific-svg .thermal-weld { fill:var(--fib-cap); }
+.scientific-svg .thermal-source { fill:var(--fib-cap);stroke:var(--fib-ion);stroke-width:1; }
+.scientific-svg .thermal-flux { stroke-dasharray:3.5 2.5;stroke-width:1.8; }
+.scientific-svg .scattering-core { fill:color-mix(in srgb,var(--fib-sem) 13%,transparent); stroke:none; }
+.scientific-svg .interface-a { --interface-material: var(--fib-material); }
+.scientific-svg .interface-b { --interface-material: var(--fib-cap); }
+.scientific-svg .interface-front,.scientific-svg .interface-top,.scientific-svg .interface-side {
+  stroke:var(--fib-ink);
+  stroke-width:1;
+  stroke-linejoin:round;
+}
+.scientific-svg .interface-front { fill:var(--interface-material); }
+.scientific-svg .interface-top { fill:color-mix(in srgb,var(--interface-material) 60%,var(--fib-paper)); }
+.scientific-svg .interface-side { fill:color-mix(in srgb,var(--interface-material) 78%,var(--fib-ink)); }
+.scientific-svg .tem-cap-side { fill:color-mix(in srgb,var(--fib-cap) 85%,var(--fib-ink)); stroke:var(--fib-ink); stroke-width:.8; }
+.scientific-svg .tem-nozzle { fill:var(--fib-ink); stroke:var(--fib-paper); stroke-width:.75; }
+.scientific-svg .tem-weld { fill:color-mix(in srgb,var(--fib-damage) 74%,var(--fib-cap)); stroke:var(--fib-ion); stroke-width:.8; }

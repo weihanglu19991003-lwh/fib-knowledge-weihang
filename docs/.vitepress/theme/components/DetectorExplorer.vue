@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import ArrowHead from './figures/ArrowHead.vue'
 import { computed, ref, watch } from 'vue'
 import { detectors, type Beam } from '../lib/detectors'
 const model = ref('UX'),
@@ -127,17 +128,7 @@ function toggle(i: number) {
       aria-label="双束系统共轴剖面，电子束和离子束在样品上相交，各探测器围绕样品布置"
     >
       <defs>
-        <marker
-          id="detector-arrow"
-          markerWidth="10"
-          markerHeight="10"
-          refX="9"
-          refY="5"
-          orient="auto"
-          markerUnits="userSpaceOnUse"
-        >
-          <path d="M0 0l10 5-10 5 2.5-5Z" fill="context-stroke" />
-        </marker>
+        <ArrowHead id="detector-arrow" :size="11" />
       </defs>
       <path
         d="M38 245q0-47 46-47h39l65 39h100l30-30h75l38 23h147q44 0 44 44v126q0 45-45 45H83q-45 0-45-46Z"

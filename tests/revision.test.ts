@@ -172,3 +172,24 @@ test('PTP interface changes dwell on one side of the bridge and conserves accumu
     Math.abs(verifyFile('bmp', file, p, m).charge - p.charge) < p.charge * 0.01,
   )
 })
+
+test('cup PTP keeps the loading arms, tensile bridge and support foot, and mills its hollow', () => {
+  const plan = makeDesign({
+    ...d,
+    kind: 'ptp',
+    phase: '粗加工',
+    style: 'raster',
+    pitch: 100,
+  })
+  const exposed = plan.points.filter((point) => point.gate)
+  const near = (x: number, y: number) =>
+    exposed.some((point) => Math.hypot(point.x - x, point.y - y) < 0.22)
+  assert.ok(near(0, -2), 'top opening')
+  assert.ok(near(0, 1.5), 'closed inner hollow')
+  assert.ok(near(2.15, 4.8), 'clearance beside the rounded support foot')
+  assert.ok(!near(0, 0), 'gauge section')
+  assert.ok(!near(-3.05, -2), 'loading arm')
+  assert.ok(!near(0, 4.8), 'support foot')
+  const outlined = new TextDecoder().decode(designFile('svg', plan, m))
+  assert.match(outlined, /fill-rule="evenodd"/)
+})

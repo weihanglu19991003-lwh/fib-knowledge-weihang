@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import ArrowHead from './figures/ArrowHead.vue'
 import { computed, ref } from 'vue'
 const selected = ref('ETD'),
   signal = ref('SE')
@@ -76,17 +77,7 @@ const description = computed(() => {
       :aria-label="selected + ' ' + signal + ' 的电极和信号路径'"
     >
       <defs>
-        <marker
-          id="electrode-arrow"
-          markerWidth="8"
-          markerHeight="8"
-          refX="7.5"
-          refY="4"
-          viewBox="0 0 8 8"
-          orient="auto"
-        >
-          <path d="M0 0l8 4-8 4 2-4Z" fill="context-stroke" />
-        </marker>
+        <ArrowHead id="electrode-arrow" />
       </defs>
       <path
         d="M50 280l105-17 146 22-103 23Z M50 280v14l148 25 103-20v-14"

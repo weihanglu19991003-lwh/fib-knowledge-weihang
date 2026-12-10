@@ -151,12 +151,11 @@ export function designFile(
     const path =
       kind === 'mask'
         ? ['<path fill="black" d="' + maskPath(p) + '"/>']
-        : p.paths.map(
-            (d) =>
-              '<path fill="#bacdd6" stroke="#263e4a" stroke-width=".018" d="' +
-              d +
+        : [
+            '<path fill="#bacdd6" fill-rule="evenodd" stroke="#263e4a" stroke-width=".018" d="' +
+              p.paths.join(' ') +
               '"/>',
-          )
+          ]
     content =
       '<svg xmlns="http://www.w3.org/2000/svg" width="' +
       (p.nx * p.step) / 1000 +
