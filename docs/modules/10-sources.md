@@ -12,3 +12,5 @@
 | 加工与缺陷 | [NPL 图 7–8 与图 26](../references.md#npl143)、[Sigmund 溅射](../references.md#sigmund) |
 | TEM 与损伤 | [厂商 TEM 应用资料](../references.md#tf-tem)、[Mayer 图 4](../references.md#mayer)、[Schaffer 楔磨](../references.md#schaffer) |
 | 教学资源及材料 | [官方 Learning Center 与讲座入口](../references.md#tf-learning)、[特殊材料阅读方向](./09-materials.md) |
+
+[进入对应操作流程并使用本页所学](../operations/records.md)

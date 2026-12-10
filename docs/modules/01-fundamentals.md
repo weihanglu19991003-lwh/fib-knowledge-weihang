@@ -31,3 +31,5 @@
 <SciencePlate kind="current" number="1.5" />
 
 小电流通常用于减小束斑或减少单位时间注入，但延长驻留或增加重复扫描会重新积累剂量。FIB 去除边界还取决于束流尾部、超过材料去除阈值的区域和邻近结构。切换电流后确认焦点与束心，再比较实际去除的体积与边缘。[NPL，Minimising ion beam damage](../references.md#npl143) · [束流尾部](./03-optics.md#beam-profile)
+
+[进入对应操作流程并使用本页所学](../operations/imaging.md)

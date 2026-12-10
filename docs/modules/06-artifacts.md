@@ -8,6 +8,10 @@
 
 <SciencePlate kind="curtains" number="6.2" />
 
+### Curtaining：沿深度追踪纵纹 {#curtaining}
+
+若起伏从某个硬质颗粒或保护层缺口向下延伸，应在换入射方向后检查条纹是否改变；若整面同时改变宽度，量化顶底厚差更能识别锥度。[离子入射方向研究](../references.md#ishitani)
+
 ## 锥度补偿 {#overtilt}
 
 **Overtilt（补偿倾转）** 让离子束相对目标侧壁改变一个小角，以抵消与理想平行壁之间的斜率。在图示的双侧对称平面模型中，初始每侧角为 $\alpha$，每侧施加相同补偿 $\beta$，剩余角是 $\alpha-\beta$。以顶到底高度 $H$ 计：
@@ -29,3 +33,5 @@ $$t_{\rm bottom}-t_{\rm top}=2H\tan(\alpha-\beta).$$
 ## Rocking polishing 的作用 {#rocking}
 
 若帘幕来自相邻区域的去除差，可在受控几何下改变入射方向，让不同角度的条纹位置错开。Thermo Fisher 的 NMC 颗粒例图展示了 rocking polishing 前后的截面。交替方向也会改变局部溅射、遮挡、薄片楔角与 ROI 对准。先用同材料对照片确认收益，再决定是否适合目标几何。[厂商 NMC 案例，图 1](../references.md#tf-artifacts)
+
+[进入对应操作流程并使用本页所学](../operations/tem.md#compensation)

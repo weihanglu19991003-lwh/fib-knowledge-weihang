@@ -106,3 +106,7 @@ title: 交互实验室
 - 假设侧壁损伤比例 $f=1-[\max(0,D-2\delta)/D]^2$。
 
 电荷常数来源与证据分类见[资料与边界](./references.md)。公式实现位于 `theme/lib/models.ts`，由独立数值测试与浏览器交互测试验证。
+
+## 在操作流程中计算
+
+[剂量与帧时](./operations/imaging.md#sem) · [分段热模型](./operations/tem.md#interval) · [材料标定](./operations/milling.md#calibration) · [反算补偿角](./operations/tem.md#compensation) · [几何与路径](./operations/mechanics.md) · [扫描顺序](./operations/programming.md) · [界面补偿](./operations/interfaces.md)
