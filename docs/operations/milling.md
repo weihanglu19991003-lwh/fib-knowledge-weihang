@@ -3,7 +3,9 @@
 
 ## 从任务选择图形 {#pattern}
 
-大余量可先用 Rectangle 或 RCS 打开空间；接近待观察截面时，CCS 的推进方向和新表面的暴露顺序尤其重要。每换电流，重新检查束心、余量与对侧边界。Raster 回到下一行起点时停束；Serpentine 往复扫描，换向边缘的访问时序不同。相同总电荷也可能得到不同槽形。NPL 的 TiN 实验在固定累计驻留下改变单次驻留和遍数，观察到了这种差异。[NPL 图 26](../references.md#npl143) · [原厂手册 Ch. 7](../references.md#manual-m)
+**挖一个定面积的标定坑，选 Rectangle。** 记录面积、电荷和实测深度，可以反算材料去除率。**要给未来的截面打开观察空间，选 RCS。** 将粗槽安排在 ROI 外，留一层材料供后面修壁。**已经看见目标面、准备去掉最后一层，选 CCS。** 确认最后暴露的是要观察的那面，减小电流，在旁边的可牺牲区试一条边，检查实际边宽再靠近 ROI。[西湖 UX SOP §7.3](../references.md#westlake-ux) · [三种图形对照](../modules/05-milling.md#patterns)
+
+槽壁出现条带时，可以先保持总电荷，比较短驻留多遍与长驻留少遍。Raster 回到下一行起点时停束，Serpentine 往复扫描，两个方向的边缘被访问的时刻不同。NPL 的 TiN 平行槽实验在固定累计驻留下改变单次驻留和遍数，得到不同槽形。[NPL 图 26](../references.md#npl143) · [原厂手册 Ch. 7](../references.md#manual-m)
 
 <ScienceLab kind="dwell" figure="O3.1" />
 

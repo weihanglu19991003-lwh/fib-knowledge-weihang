@@ -296,6 +296,15 @@ D. E. Newbury · 2007 · Scanning · **摘要**
 - **阅读指导**　与厂商模式规范及通用电子—样品相互作用教材对读。
 - [原始资源](<https://doi.org/10.1002/sca.20009>) · DOI 10.1002/sca.20009
 
+### X-Ray Mass Attenuation Coefficients — Iron {#nist-fe-k}
+
+National Institute of Standards and Technology · 未标年份 · Table 3 · Z = 26 · **数据表**
+
+- **读到的位置**　Iron 表的 K 吸收边，Energy 列单位 MeV。查阅于 2026-12-10。
+- **支持范围**　铁 K 吸收边为 7.112 keV。 15 kV 是教材按电离阈值选择的试拍条件。
+- **阅读指导**　先读 K 行的能量，再用入射能除以阈值计算过电压比。
+- [原始资源](<https://physics.nist.gov/PhysRefData/XrayMassCoef/ElemTab/z26.html>)
+
 ## 特殊材料与未读资料
 
 特殊材料先读厂商应用资料中的材料权衡，再按材料、离子种类和温度寻找原始案例。目标机的软件版本、绝对探测器位置、部分论文正文与独立实验标定仍待补齐。访问失败和仅核对书目的资料保留在研究队列。

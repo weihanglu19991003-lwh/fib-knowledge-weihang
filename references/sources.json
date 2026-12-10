@@ -481,5 +481,21 @@
     "category": "成像与信号",
     "state": "摘要",
     "accessed": "2026-12-10"
+  },
+  {
+    "id": "nist-fe-k",
+    "category": "成像与信号",
+    "author": "National Institute of Standards and Technology",
+    "title": "X-Ray Mass Attenuation Coefficients — Iron",
+    "year": null,
+    "version": "Table 3 · Z = 26",
+    "url": "https://physics.nist.gov/PhysRefData/XrayMassCoef/ElemTab/z26.html",
+    "doi": null,
+    "accessed": "2026-12-10",
+    "state": "数据表",
+    "locator": "Iron 表的 K 吸收边，Energy 列单位 MeV",
+    "supports": "铁 K 吸收边为 7.112 keV。",
+    "scope": "15 kV 是教材按电离阈值选择的试拍条件。",
+    "reading": "先读 K 行的能量，再用入射能除以阈值计算过电压比。"
   }
 ]
