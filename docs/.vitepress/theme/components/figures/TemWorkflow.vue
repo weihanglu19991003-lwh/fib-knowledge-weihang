@@ -51,6 +51,24 @@ const foilCap = polygon(foil(0, 0, -5), foil(1, 0, -5), foil(1, 1, -5), foil(0, 
 const foilCapFront = polygon(foil(0, 1, -5), foil(1, 1, -5), foil(1, 1), foil(0, 1))
 const foilCapEnd = polygon(foil(0, 0, -5), foil(0, 1, -5), foil(0, 1), foil(0, 0))
 const window = polygon(foil(.3, 1, 15), foil(.72, 1, 15), foil(.72, 1, 43), foil(.3, 1, 43))
+
+const shank: Point = [29, 59]
+const tip: Point = [111, 117.5]
+const shaftAngle = Math.atan2(tip[1] - shank[1], tip[0] - shank[0])
+function needleAt(t: number, radius = 0): Point {
+  return [
+    shank[0] + (tip[0] - shank[0]) * t - Math.sin(shaftAngle) * radius,
+    shank[1] + (tip[1] - shank[1]) * t + Math.cos(shaftAngle) * radius,
+  ]
+}
+const needle = `M${needleAt(0, -5.4)}L${needleAt(.43, -5.4)}
+  Q${needleAt(.6, -5.4)} ${needleAt(.79, -2.8)}
+  Q${needleAt(.92, -1.8)} ${tip}
+  Q${needleAt(.92, 1.8)} ${needleAt(.79, 2.8)}
+  Q${needleAt(.6, 5.4)} ${needleAt(.43, 5.4)}
+  L${needleAt(0, 5.4)}Z`
+const needleHighlight = `M${needleAt(.04, -2.25)}L${needleAt(.43, -2.25)}
+  Q${needleAt(.62, -2.25)} ${needleAt(.78, -1.15)}`
 </script>
 
 <template>
@@ -114,11 +132,19 @@ const window = polygon(foil(.3, 1, 15), foil(.72, 1, 15), foil(.72, 1, 43), foil
       <path :d="foilCapFront" class="tem-cap-side" />
       <path :d="foilCap" class="cap-material" />
       <g v-if="step === 2">
-        <path d="M27 61l9-9 39 28 35 36-14-4-42-25Z" class="thermal-top" />
-        <path d="M27 61l27 26 42 25 14 4-5 4-14-4-42-24Z" class="thermal-side" />
-        <path d="M103 115q10-5 19-1l4 5-10 6-13-3Z" class="tem-weld" />
-        <path d="M116 125l10-6 2 8-11 8-13-10-1-3Z" class="tem-weld" />
-        <path d="M108 124l-26 25H32" class="annotation" />
+        <path d="M108 117q5-5 12-3 7 2 6 5-2 3-8 4-7 1-10-2Z" class="tem-weld" />
+        <path d="M116 123q6-3 10-4 3 5 0 9-4 4-10 2-3-3 0-7Z" class="tem-weld" />
+        <path :d="needle" class="thermal-side" />
+        <ellipse
+          :cx="shank[0]"
+          :cy="shank[1]"
+          rx="2.1"
+          ry="5.4"
+          :transform="`rotate(${(shaftAngle * 180) / Math.PI} ${shank.join(' ')})`"
+          class="thermal-top"
+        />
+        <path :d="needleHighlight" class="needle-highlight" />
+        <path d="M117 127l-31 22H32" class="annotation" />
         <text x="25" y="165" class="small">针尖焊接区</text>
         <path d="M188 97l20-36h78" class="annotation" />
         <text x="212" y="55" class="small">保护层</text>

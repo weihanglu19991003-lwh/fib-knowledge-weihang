@@ -263,3 +263,4 @@
 .scientific-svg .tem-cap-side { fill:color-mix(in srgb,var(--fib-cap) 85%,var(--fib-ink)); stroke:var(--fib-ink); stroke-width:.8; }
 .scientific-svg .tem-nozzle { fill:var(--fib-ink); stroke:var(--fib-paper); stroke-width:.75; }
 .scientific-svg .tem-weld { fill:color-mix(in srgb,var(--fib-damage) 74%,var(--fib-cap)); stroke:var(--fib-ion); stroke-width:.8; }
+.scientific-svg .needle-highlight { fill:none; stroke:var(--fib-paper); stroke-width:1.1; stroke-linecap:round; opacity:.7; }
