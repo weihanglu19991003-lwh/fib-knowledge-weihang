@@ -2,7 +2,6 @@
 import { computed, ref } from 'vue'
 import { useOperation } from '../../lib/context'
 import MaterialLab from './MaterialLab.vue'
-import Notebook from './Notebook.vue'
 import { numberText as f, exposure } from '../../lib/operations'
 const steps = [
   [
@@ -118,9 +117,6 @@ const dose = computed(() =>
       当前 {{ op.params.value.voltage }} kV / {{ op.params.value.current }} pA
       的电荷 {{ f(dose.charge) }} nC，入射能量 {{ f(dose.energy) }} µJ。
     </p>
-    <MaterialLab
-      v-if="selected >= 3 && selected <= 5"
-      :key="selected"
-    /><Notebook :stage="step[0]" />
+    <MaterialLab v-if="selected >= 3 && selected <= 5" :key="selected" />
   </section>
 </template>

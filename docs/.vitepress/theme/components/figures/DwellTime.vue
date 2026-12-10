@@ -1,7 +1,9 @@
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, useId } from 'vue'
+import ArrowHead from './ArrowHead.vue'
 import type { FigureValues } from '../../lib/figure-config'
 import { dwell } from '../../lib/models'
+const direction = useId()
 const props = defineProps<{ v: FigureValues }>()
 const cells = Array.from({length:32}, (_,index) => {
   const row = Math.floor(index/8)
@@ -24,11 +26,12 @@ const format = (n: number) => Number(n.toPrecision(4))
 <template>
   <div class="figure-panels">
     <svg viewBox="0 0 360 255" class="scientific-svg" role="img" aria-label="二维蛇形栅格、当前与下一驻留点">
+      <defs><ArrowHead :id="direction" :size="7" /></defs>
       <title>二维蛇形栅格的访问顺序</title>
       <text x="18" y="25" class="panel-title">A · 蛇形光栅</text>
       <rect x="27" y="48" width="288" height="140" class="material"/>
       <path :d="raster" class="guide-line"/>
-      <path d="M123 65h30l-7 -4m7 4l-7 4M165 99h-30l7 -4m-7 4l7 4M123 133h30l-7 -4m7 4l-7 4M165 167h-30l7 -4m-7 4l7 4" class="instrument"/>
+      <path v-for="(y,i) in [65,99,133,167]" :key="y" :d="`M${i%2 ? 162 : 126} ${y}h${i%2 ? -24 : 24}`" class="instrument fine" :marker-end="'url(#' + direction + ')'"/>
       <circle :cx="cells[v.point-1].x" :cy="cells[v.point-1].y" :r="timeHalo" class="spot-circle" data-graphic="dwell-time"/>
       <circle v-for="({x,y},index) in cells" :key="index" :cx="x" :cy="y" :r="index===v.point-1?7:index===v.point%32?6:3"
         :class="index===v.point-1?'ion-dot':index===v.point%32?'scan-next':'scan-point'" :data-graphic="index===v.point-1?'dwell-point':undefined"/>

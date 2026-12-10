@@ -1,74 +1,236 @@
 <script setup lang="ts">
-const samples = [
+import ArrowHead from './figures/ArrowHead.vue'
+import { useId } from 'vue'
+
+type P = [number, number, number]
+const point = ([x, y, z]: P) => [32 + x + 0.54 * y, 211 - 0.3 * y - z]
+const vertices = (frame: P[], close = true) =>
+  frame.map((v, i) => (i ? 'L' : 'M') + point(v).join(' ')).join(' ') +
+  (close ? 'Z' : '')
+function box(x: number, y: number, z: number, w: number, d: number, h: number) {
+  const a = x + w,
+    b = y + d,
+    t = z + h
+  return [
+    {
+      face: 'front',
+      d: vertices([
+        [x, y, z],
+        [a, y, z],
+        [a, y, t],
+        [x, y, t],
+      ]),
+    },
+    {
+      face: 'side',
+      d: vertices([
+        [a, y, z],
+        [a, b, z],
+        [a, b, t],
+        [a, y, t],
+      ]),
+    },
+    {
+      face: 'top',
+      d: vertices([
+        [x, y, t],
+        [a, y, t],
+        [a, b, t],
+        [x, b, t],
+      ]),
+    },
+  ]
+}
+function circle(x: number, y: number, z: number, r: number) {
+  return Array.from(
+    { length: 48 },
+    (_, i): P => [
+      x + r * Math.cos((i * Math.PI) / 24),
+      y + r * Math.sin((i * Math.PI) / 24),
+      z,
+    ],
+  )
+}
+const foot = circle(75, 43, 24, 25),
+  tip = circle(75, 43, 115, 18)
+const left = foot.reduce(
+  (best, _, i) => (point(foot[i])[0] < point(foot[best])[0] ? i : best),
+  0,
+)
+const front = Array.from({ length: 25 }, (_, i) => (left + i) % 48)
+const side = vertices([
+  ...front.map((i) => foot[i]),
+  ...front
+    .slice()
+    .reverse()
+    .map((i) => tip[i]),
+])
+const series = [
   {
     name: '块体',
-    shape: 'M31 98l78 -30 85 27v45l-81 30-82-27Z',
-    face: 'M31 98l82 27 81-30M113 125v45',
-    lines: ['M111 96q-14 15-49 27', 'M111 96v54', 'M111 96q19 17 57 28'],
-    note: '热流向多个方向扩散',
+    faces: box(0, 0, 0, 166, 90, 63),
+    spot: [80, 42, 63] as P,
+    streams: [
+      [
+        [80, 42, 62],
+        [73, 24, 42],
+        [38, 8, 29],
+      ],
+      [
+        [80, 42, 62],
+        [99, 25, 47],
+        [137, 11, 33],
+      ],
+      [
+        [80, 42, 62],
+        [81, 39, 37],
+        [83, 33, 9],
+      ],
+    ] as P[][],
+    legend: '体内 · 向深处和两侧扩散',
+    detail: '体内扩散截面大',
   },
   {
     name: '厚薄片',
-    shape: 'M36 124l18 -12V65l97 -25 12 8v57l17 7v15l-126 35-18-8Z',
-    face: 'M54 65l12 7 97-24M66 72v58l-12-7m12 7 97-25',
-    lines: ['M110 75q-2 20-35 44', 'M111 76q9 17 35 26'],
-    note: '较大截面连接基体',
+    faces: [...box(0, 0, 0, 166, 74, 21), ...box(41, 21, 21, 98, 26, 88)],
+    spot: [99, 29, 109] as P,
+    streams: [
+      [
+        [99, 29, 109],
+        [97, 28, 81],
+        [79, 26, 29],
+        [53, 20, 6],
+      ],
+      [
+        [99, 29, 109],
+        [107, 28, 73],
+        [125, 26, 31],
+        [146, 13, 13],
+      ],
+    ] as P[][],
+    legend: '基体 · 较宽接触面',
+    detail: '热流穿过片底进入基体',
   },
   {
-    name: '悬空超薄片',
-    shape: 'M32 121l18-7v-19l102-25 5 3v49l-104 26-3-2v-12l-18 7Z',
-    face: 'M53 100l99-25m-99 25v46',
-    lines: ['M124 98l-61 19', 'M119 106l-56 19'],
-    note: '热流汇入狭小焊点',
+    name: '悬臂薄片',
+    faces: [
+      ...box(0, 7, 0, 42, 58, 108),
+      ...box(42, 37, 53, 13, 20, 37).map((f) => ({ ...f, face: 'weld' })),
+      ...box(54, 43, 55, 134, 7, 36),
+    ],
+    spot: [150, 46, 91] as P,
+    streams: [
+      [
+        [150, 46, 91],
+        [141, 45, 76],
+        [102, 45, 71],
+        [58, 45, 71],
+        [31, 45, 64],
+      ],
+      [
+        [150, 46, 91],
+        [134, 45, 65],
+        [92, 45, 62],
+        [55, 45, 62],
+        [29, 44, 55],
+      ],
+    ] as P[][],
+    legend: '焊点 · 热流汇入窄接触区',
+    detail: '右端悬空，接触热阻可能占优',
   },
   {
     name: '微柱 / 纳米柱',
-    shape:
-      'M51 140l55-21 62 16-53 22Z M94 119l3-66q15-9 30 0l4 67q-18 13-37-1Z',
-    face: 'M97 53q15 9 30 0',
-    lines: [
-      'M106 61l-3 58',
-      'M117 62l3 56',
-      'M110 123l-33 13',
-      'M117 124l31 11',
+    faces: [
+      ...box(0, 0, 0, 166, 85, 24),
+      { face: 'side', d: side },
+      { face: 'top', d: vertices(tip) },
     ],
-    note: '窄柱颈限制轴向热流',
+    spot: [75, 43, 115] as P,
+    streams: [
+      [
+        [75, 43, 115],
+        [75, 43, 82],
+        [76, 40, 28],
+        [45, 20, 13],
+      ],
+      [
+        [75, 43, 115],
+        [79, 43, 82],
+        [81, 38, 26],
+        [119, 19, 13],
+      ],
+    ] as P[][],
+    legend: '柱颈 · 先沿轴向，再在基底扩散',
+    detail: '柱体横截面限制导热',
   },
 ]
+function flux(path: P[]) {
+  const flat = path.map(point)
+  const first = flat[0]
+  const ends = flat.slice(1)
+  return (
+    'M' +
+    first.join(' ') +
+    ends
+      .map((p, i) => {
+        const prev = flat[i]
+        return (
+          'Q' +
+          (prev[0] + p[0]) / 2 +
+          ' ' +
+          (prev[1] + (p[1] - prev[1]) * 0.65) +
+          ' ' +
+          p.join(' ')
+        )
+      })
+      .join(' ')
+  )
+}
+const arrow = useId()
 </script>
 <template>
-  <figure class="textbook-figure">
+  <figure class="textbook-figure thermal-structure">
     <div class="op-views">
       <svg
-        v-for="(s, i) in samples"
-        viewBox="0 0 230 206"
+        v-for="(s, i) in series"
+        :key="s.name"
+        viewBox="0 0 280 274"
         class="scientific-svg"
         role="img"
         :aria-label="s.name + '的热传导路径'"
       >
-        <text x="13" y="23" class="panel-title">{{ s.name }}</text>
-        <path :d="s.shape" class="material" />
-        <path :d="s.face" class="instrument" />
-        <g
-          :transform="
-            'translate(' +
-            (i === 3 ? 111 : i === 2 ? 124 : 110) +
-            ' ' +
-            [92, 73, 95, 53][i] +
-            ')'
-          "
-        >
-          <path d="M-34 -42L-3 -1l-4-13Z" class="damage-fill" />
-          <ellipse rx="9" ry="3.4" class="cap-material" />
+        <defs>
+          <ArrowHead :id="arrow + i" :size="7" />
+        </defs>
+        <text x="17" y="27" class="panel-title">{{ s.name }}</text>
+        <path
+          v-for="(face, index) in s.faces"
+          :key="index"
+          :d="face.d"
+          :class="'thermal-' + face.face"
+        />
+        <g :transform="'translate(' + point(s.spot).join(' ') + ')'">
+          <ellipse rx="9" ry="4" class="thermal-source" />
+          <path
+            d="M-28-37L-1-2"
+            class="ion beam"
+            :marker-end="'url(#' + arrow + i + ')'"
+          />
         </g>
-        <path v-for="l in s.lines" :d="l" class="se curve" />
-        <path v-if="i === 2" d="M43 110l11-3v30l-11 3Z" class="cap-material" />
-        <text x="13" y="190" class="small">{{ s.note }}</text>
+        <path
+          v-for="(line, j) in s.streams"
+          :key="j"
+          :d="flux(line)"
+          class="se thermal-flux"
+          :marker-end="'url(#' + arrow + i + ')'"
+        />
+        <text x="17" y="246" class="small">{{ s.legend }}</text>
+        <text x="17" y="263" class="small">{{ s.detail }}</text>
       </svg>
     </div>
     <figcaption class="figure-caption">
-      <strong>入射束与散热路径</strong
-      >橙色为能量输入，青绿线沿样品通向支撑。热阻同时取决于导热率、通路长度、有效截面和接触界面。
+      <strong>束流输入与传热路径</strong
+      >橙色箭头止于自由表面，青绿虚线标出材料内部的热流方向。四图共用投影。焊点、片底和柱颈的实际热阻取决于接触面积、材料与边界。
     </figcaption>
   </figure>
 </template>

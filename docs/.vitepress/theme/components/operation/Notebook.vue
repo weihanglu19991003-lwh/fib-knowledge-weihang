@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { defaults } from '../../lib/reference-parameters'
 import { useOperation } from '../../lib/context'
 import { checkNumbers } from '../../lib/notebook'
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
@@ -7,7 +8,6 @@ import {
   bindNotebook,
   fields,
   records,
-  defaults,
   saveEntries,
   encodeJson,
   encodeCsv,

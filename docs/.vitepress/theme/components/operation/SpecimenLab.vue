@@ -1,7 +1,9 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { computed, ref, useId } from 'vue'
+import { flatten } from '../../lib/design'
 import { bridgeGeometry, pillar } from '../../lib/specimens'
 import { numberText as f } from '../../lib/operations'
+import ArrowHead from '../figures/ArrowHead.vue'
 import DesignExport from './DesignExport.vue'
 import GaugeDose from './GaugeDose.vue'
 import Inputs from './Inputs.vue'
@@ -35,7 +37,9 @@ const fields: Field[] = isP
             ['arm', '臂宽 (µm)', 0.2, 10],
             ['rise', '加载臂高度 (µm)', 2, 40],
             ['cavity', '桥中心至底座内缘 (µm)', 1, 40],
-            ['base', '底部支撑厚 (µm)', 0.3, 10],
+            ['base', '镂空下方厚度 (µm)', 0.3, 10],
+            ['foot', '支撑脚宽 (µm)', 0.2, 30],
+            ['post', '支撑脚高 (µm)', 0.2, 10],
             ['relativeDose', '界面右侧驻留倍率', 0.05, 20],
             ['interface', '界面横向位置 (%)', 0, 100],
           ] as Field[])
@@ -52,10 +56,16 @@ const {
   fields,
   isP
     ? [2, 8, 6, 1, 0.03, 0.27, 500, 0.2, 10, 1]
-    : [4, 1, 3, 1, 0.3, 1, 0.25, 1.2, 7, 7, 1, 1, 50],
+    : cup
+      ? [
+          1.2, 0.55, 2, 1.65, 0.34, 1, 0.25, 2.4, 2.85, 2.35, 1.3, 3.45, 1.45,
+          1, 50,
+        ]
+      : [4, 1, 3, 1, 0.3, 1, 0.25],
   { pa: 'current', k: 'k', dwell: 'dwell', pitch: 'pitch' },
 )
 const phase = ref('精加工')
+const solidId = useId()
 const shape = computed(() => {
   if (error.value) return { message: error.value }
   try {
@@ -64,7 +74,7 @@ const shape = computed(() => {
       if (v.d / 2 + v.margin >= v.out / 2) throw Error('粗加工余量超出外圈')
       return { p }
     }
-    const { d, outer, top, floor, armPath } = bridgeGeometry(v, cup)
+    const { d, outer, top, floor, outline, hole } = bridgeGeometry(v, cup)
     const scale = Math.min(
       250 / (2 * outer + 2 * v.margin),
       (cup ? 190 : 119) / (floor - top + 2 * v.margin),
@@ -75,13 +85,52 @@ const shape = computed(() => {
       outer,
       top,
       floor,
-      armPath,
+      outline,
+      hole,
+      compound: outline + ' ' + hole,
       scale,
       cy: (cup ? 143 : 100) - (scale * (floor + top)) / 2,
     }
   } catch (e) {
     return { message: (e as Error).message }
   }
+})
+const relief = computed(() => {
+  const s = shape.value
+  if (!s.d) return []
+  const paths = s.hole ? [s.outline!, s.hole] : [s.outline!]
+  const dx = 0.65 * v.h,
+    dy = 0.55 * v.h
+  return paths.map((path, j) => {
+    const outline = flatten(path)
+    return outline
+      .slice(1)
+      .flatMap((q, i) => {
+        const p = outline[i]
+        const facing = (q.x - p.x) * dy - (q.y - p.y) * dx
+        if (j ? facing <= 0 : facing >= 0) return []
+        return [
+          'M' +
+            p.x +
+            ' ' +
+            p.y +
+            'L' +
+            q.x +
+            ' ' +
+            q.y +
+            'l' +
+            dx +
+            ' ' +
+            dy +
+            'L' +
+            (p.x + dx) +
+            ' ' +
+            (p.y + dy) +
+            'Z',
+        ]
+      })
+      .join(' ')
+  })
 })
 </script>
 <template>
@@ -173,7 +222,7 @@ const shape = computed(() => {
         <svg
           v-for="view in ['正视', '轴测', '侧视']"
           :key="view"
-          :viewBox="cup ? '0 0 360 278' : '0 0 360 201'"
+          :viewBox="cup ? '0 0 360 289' : '0 0 360 201'"
           class="scientific-svg"
           role="img"
           :aria-label="view + '几何'"
@@ -209,21 +258,29 @@ const shape = computed(() => {
               ')'
             "
           >
-            <g
-              v-for="layer in view === '轴测' ? [1, 0.75, 0.5, 0.25, 0] : [0]"
-              :transform="
-                'translate(' +
-                layer * v.h * 0.65 +
-                ' ' +
-                layer * v.h * 0.55 +
-                ')'
-              "
-            >
-              <path v-if="cup" :d="shape.armPath" class="material" />
-              <path :d="shape.d.path" class="material" />
+            <clipPath v-if="cup" :id="solidId + view">
+              <path :d="shape.compound" clip-rule="evenodd" />
+            </clipPath>
+            <g v-if="view === '轴测'">
+              <g
+                :transform="'translate(' + v.h * 0.65 + ' ' + v.h * 0.55 + ')'"
+              >
+                <path
+                  :d="shape.compound"
+                  fill-rule="evenodd"
+                  class="material"
+                />
+              </g>
+              <path
+                v-for="(side, i) in relief"
+                :key="i"
+                :d="side"
+                class="specimen-side"
+              />
             </g>
+            <path :d="shape.compound" fill-rule="evenodd" class="material" />
             <path
-              :d="shape.d.path"
+              :d="shape.compound"
               fill="none"
               :stroke="phase === '精加工' ? 'var(--fib-se)' : 'var(--fib-ion)'"
               :stroke-width="
@@ -235,23 +292,6 @@ const shape = computed(() => {
               "
               opacity=".65"
             />
-            <g
-              v-if="cup && view === '正视'"
-              stroke="var(--fib-load)"
-              fill="none"
-              stroke-width=".16"
-            >
-              <path
-                v-for="side in [-1, 1]"
-                :d="
-                  'M' +
-                  side * (shape.d.half + v.arm / 2) +
-                  ' ' +
-                  (shape.top! - 1.6) +
-                  'v1.3l-.24 -.4m.24 .4l.24 -.4'
-                "
-              />
-            </g>
             <path
               v-if="cup"
               :d="
@@ -263,6 +303,24 @@ const shape = computed(() => {
                 shape.floor
               "
               class="guide-line"
+              :clip-path="'url(#' + solidId + view + ')'"
+            />
+          </g>
+          <g v-if="cup && view === '正视'" :transform="'translate(170 ' + (shape.cy! + shape.top! * shape.scale!) + ')'">
+            <defs><ArrowHead :id="solidId + '-load'" :size="6" /></defs>
+            <rect
+              :x="-shape.outer! * shape.scale!"
+              y="-24"
+              :width="2 * shape.outer! * shape.scale!"
+              height="10"
+              rx="2"
+              class="column-body"
+            />
+            <path
+              v-for="side in [-1, 1]"
+              :key="side"
+              :d="`M${side * (shape.d.half + v.arm / 2) * shape.scale!} -12v10`"
+              class="ptp-arrow" :marker-end="'url(#' + solidId + '-load)'"
             />
           </g>
           <g v-if="view === '正视'">
@@ -270,14 +328,14 @@ const shape = computed(() => {
               :d="
                 'M' +
                 (170 - (v.l * shape.scale!) / 2) +
-                ' 39v9m0-4h' +
+                (cup ? ' 239v9m0-4h' : ' 39v9m0-4h') +
                 v.l * shape.scale! +
                 'm0-5v9'
               "
               class="dimension fine"
             />
-            <text x="170" y="37" text-anchor="middle" class="small">
-              L {{ f(v.l) }} µm
+            <text x="170" :y="cup ? 263 : 37" text-anchor="middle" class="small">
+              {{ cup ? '标距 ' : '' }}L {{ f(v.l) }} µm
             </text>
             <path
               :d="
@@ -302,12 +360,12 @@ const shape = computed(() => {
               class="dimension fine"
             />
           </g>
-          <text x="14" :y="cup ? 266 : 187" class="small">
+          <text x="14" :y="cup ? 281 : 187" class="small">
             {{
               view === '侧视'
                 ? '面外厚度 ' + f(v.h) + ' µm'
                 : cup
-                  ? '开放端 · 加载臂 · 中央拉伸桥 · 底部支撑'
+                  ? '双加载臂 · 中央拉伸桥 · 闭合镂空 · 支撑脚'
                   : '圆角夹持过渡 · 对称标距段'
             }}
           </text>
@@ -316,7 +374,8 @@ const shape = computed(() => {
       <p>
         标距宽 {{ f(v.w) }} µm，夹持宽 {{ f(v.g) }} µm，圆角 R
         {{ f(v.r) }} µm。<span v-if="cup"
-          >臂间净跨 {{ f(shape.d.full) }} µm，右侧驻留倍率
+          >加载臂内跨 {{ f(shape.d.full) }} µm，支撑脚宽
+          {{ f(v.foot) }} µm，右侧驻留倍率
           {{ v.relativeDose }}，桥中段以下至底座净高
           {{ f(v.cavity - v.w / 2) }} µm。</span
         >标距截面积 {{ f(v.w * v.h) }} µm²，试样桥全长

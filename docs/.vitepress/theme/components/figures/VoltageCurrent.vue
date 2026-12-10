@@ -1,6 +1,8 @@
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, useId } from 'vue'
+import ArrowHead from './ArrowHead.vue'
 import type { FigureValues } from '../../lib/figure-config'
+const direction = useId()
 const props = defineProps<{ v: FigureValues }>()
 const cases = computed(() => [
   { title: '本次设定', voltage: props.v.v, current: props.v.i },
@@ -12,18 +14,18 @@ const flux = (current: number) => (Math.log10(current) + 1) / (Math.log10(30000)
 <template>
   <div class="figure-panels">
     <svg class="scientific-svg" viewBox="0 0 360 278" role="img" aria-label="Ga⁺ 离子柱纵截面与入射">
+      <defs><ArrowHead :id="direction" /></defs>
       <title>Ga⁺ 离子柱纵截面与入射</title>
       <text x="18" y="25" class="panel-title">A · 从离子源到样品</text>
       <path d="M124 43H234V137L213 179H145L124 137Z" class="column-body"/>
       <path d="M171 53H187L179 75Z" class="source-tip"/>
       <path d="M148 93H171M187 93H210M146 130Q159 139 169 130M189 130Q199 139 212 130" class="instrument"/>
       <path d="M173 76L178 210 M185 76L180 210" class="ion fine"/>
-      <path d="M179 76V215l-4 -7m4 7l4 -7" class="ion"/>
+      <path d="M179 76V218" class="ion" :marker-end="'url(#' + direction + ')'"/>
       <g v-for="point in Math.round(2+flux(v.i)*8)" :key="point">
         <circle :cx="177+(point%3)*2" :cy="103+point*9" r="2.4" class="ion-dot"/>
       </g>
       <path d="M73 218H280V242H73Z" class="material"/>
-      <path d="M179 217l-12 -17m12 17l15 -14" class="ion fine"/>
       <text x="245" y="62">Ga⁺ 离子源</text><path d="M192 56H240" class="guide-line"/>
       <text x="245" y="96">加速电极</text><path d="M206 91H240" class="guide-line"/>
       <text x="245" y="136">离子光学</text><path d="M212 131H240" class="guide-line"/>

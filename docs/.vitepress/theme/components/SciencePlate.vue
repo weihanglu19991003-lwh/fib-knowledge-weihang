@@ -1,7 +1,10 @@
 <script setup lang="ts">
+import { useId } from 'vue'
+import ArrowHead from './figures/ArrowHead.vue'
 import InstrumentPlate from './InstrumentPlate.vue'
 import { plates } from '../lib/plates'
 const props = defineProps<{ kind: string; number: string }>()
+const direction = useId()
 const plate = plates[props.kind]
 </script>
 <template>
@@ -16,7 +19,7 @@ const plate = plates[props.kind]
       :class="{ 'figure-single': plate.panels.length === 1 }"
     >
       <svg
-        v-for="panel in plate.panels"
+        v-for="(panel, panelIndex) in plate.panels"
         :key="panel.title"
         viewBox="0 0 360 208"
         class="scientific-svg"
@@ -24,12 +27,14 @@ const plate = plates[props.kind]
         :aria-label="panel.title"
       >
         <title>{{ panel.title }}</title>
+        <defs><ArrowHead v-if="panel.paths.some((path) => path[2])" :id="direction + panelIndex" /></defs>
         <text x="18" y="24" class="panel-title">{{ panel.title }}</text>
         <path
-          v-for="([shape, ink], index) in panel.paths"
+          v-for="([shape, ink, directed], index) in panel.paths"
           :key="index"
           :d="shape"
           :class="ink"
+          :marker-end="directed ? 'url(#' + direction + panelIndex + ')' : undefined"
         />
         <text
           v-for="([x, y, label], index) in panel.labels"

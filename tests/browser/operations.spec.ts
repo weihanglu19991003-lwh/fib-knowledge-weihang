@@ -19,7 +19,7 @@ test('fine thinning compares equal charge and flags invalid thickness', async ({
 test('same-page personal recipe survives reload, export and atomic restore', async ({
   page,
 }) => {
-  await page.goto('./operations/imaging')
+  await page.goto('./operations/records')
   let note = page.locator('.notebook').first()
   await note.locator('summary').click()
   await note.getByLabel('配方名称', { exact: true }).fill('个人 ROI')
@@ -51,30 +51,18 @@ test('same-page personal recipe survives reload, export and atomic restore', asy
   await expect(note.getByRole('status')).toContainText('版本')
   await expect(note.getByRole('button', { name: '个人 ROI' })).toBeVisible()
 })
-test('material multiplier can be revised and reused in a different chapter', async ({
+test('reference Diamond factor remains a provisional case with temporary inputs', async ({
   page,
 }) => {
   await page.goto('./operations/milling#z-size')
-  let lab = page.getByRole('region', { name: '材料倍率' }).first()
-  await lab.getByLabel('实际材料').selectOption('Diamond')
-  await lab.getByRole('button', { name: '载入个人 5× 假设' }).click()
-  await lab.getByLabel('或输入个人 Z 倍率').fill('6')
-  await lab.getByLabel('来源与条件').fill('晶片 A 的测试坑')
-  await lab.getByRole('button', { name: '保存本材料参数' }).click()
-  await page.goto('./operations/tem#fine-z')
-  lab = page.getByRole('region', { name: '材料倍率' }).last()
-  await lab.getByLabel('实际材料').selectOption('Diamond')
-  await expect(lab.getByLabel('材料 K (µm³/nC)', { exact: true })).toHaveValue(
-    '',
-  )
-  const mine = lab
-    .getByRole('row')
-    .filter({ hasText: '个人记录' })
-    .filter({ hasText: 'Diamond' })
-  await mine.getByRole('button', { name: '选用' }).click()
-  await lab.getByRole('button', { name: '确认采用此 K' }).click()
+  const lab = page.getByRole('region', { name: '材料倍率' })
+  await lab.getByLabel('参考材料案例').selectOption('ref-Diamond')
+  await expect(lab).toContainText('个人待验证经验')
+  await lab.getByRole('button', { name: '用于本次计算' }).click()
+  await expect(lab.locator('dl')).toContainText('25 µm')
+  await lab.getByLabel('目标深度').fill('6')
   await expect(lab.locator('dl')).toContainText('30 µm')
-  await expect(lab.getByLabel('来源与条件')).toHaveValue('晶片 A 的测试坑')
+  await expect(page.locator('.notebook')).toHaveCount(0)
 })
 test('geometry, paths, local files and two-phase dose stay interactive', async ({
   page,

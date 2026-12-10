@@ -18,4 +18,6 @@
 
 **Stage tilt** 改变样品相对束轴的三维方向。**Stage rotation** 转动承样台，改变样品轴及两面与束轴的关系。**Scan rotation** 旋转偏转光栅或视图的采样方向，实体样品仍在原来的位置。截面有斜装或经历旋转时，台面读数与局部薄片法线夹角未必相同。记录台的绝对角、转向、视图坐标、正在加工的面和图形扫描方向，换另一面前重新用可见特征确认。[西湖 UX，§7.3](../references.md#westlake-ux) · [两面清理示意](./07-tem.md#two-faces)
 
+**投影、动态聚焦与倾斜校正。** 若试样平面相对成像面倾斜 $\theta$，沿最大斜率的长度投影为 $L\cos\theta$，沿倾轴方向的长度不变。Dynamic Focus 随行调节焦平面，让斜面两端更容易同时清晰；Tilt Correction 修正画面缩短，仍应核对真实倾轴和局部法线。手册在自动模式中要求倾轴与扫描 X 一致，且非零 Scan Rotation 会限制自动使用。若厚度沿薄片法向定义，先确认测量所在平面，再用投影比例换算。[Sequence M，3-67](../references.md#manual-m) · [投影算例](../operations/preparation.md#geometry)
+
 [进入对应操作流程并使用本页所学](../operations/preparation.md)

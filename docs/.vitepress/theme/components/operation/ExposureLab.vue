@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
+import { defaults } from '../../lib/reference-parameters'
 import Inputs from './Inputs.vue'
 import { useInputs, type Field } from './useInputs'
 import { imaging, numberText as f } from '../../lib/operations'
@@ -16,6 +17,7 @@ const fields: Field[] = [
 ]
 if (props.ion) fields.push(['k', '假设去除率 (µm³/nC)', 0.001, 10])
 const {
+  operation,
   linked,
   toggle,
   values: v,
@@ -26,6 +28,16 @@ const {
   [props.ion ? 30 : 5, props.ion ? 41 : 340, 1, 1024, 768, 1, 20, 0.1, 0.27],
   { kv: 'voltage', pa: 'current', us: 'dwell', k: 'k' },
 )
+function applyReference() {
+  const row = defaults[props.ion ? 'FIB 找样' : 'SEM 教学起点']
+  for (const [field, key] of [
+    ['kv', 'voltage'],
+    ['pa', 'current'],
+    ['us', 'dwell'],
+  ] as const)
+    set(field, Number(row[key] || 1))
+  if (props.ion && !Number.isFinite(v.k)) operation.params.value.k = '0.27'
+}
 const r = computed(() =>
   error.value
     ? null
@@ -38,6 +50,9 @@ const baseline = ref<ReturnType<typeof imaging> | null>(null)
     <div class="op-title">{{ ion ? '离子成像' : 'SEM 取像' }} · 每帧的代价</div>
     <button type="button" :aria-pressed="linked" @click="toggle">
       {{ linked ? '共享操作参数 · 解除联动' : '独立算例 · 恢复联动' }}
+    </button>
+    <button @click="applyReference">
+      {{ ion ? '载入西湖 UX 转移前取像' : '载入 SEM 5 kV / 340 pA 算例' }}
     </button>
     <Inputs :fields="fields" :values="v" @change="set" />
     <p v-if="error" role="status">{{ error }}</p>

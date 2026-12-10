@@ -22,7 +22,7 @@ export const operations = [
       ['扫描与图形', 'pattern'],
       ['Pitch、Overlap、RID', 'pitch'],
       ['Z Size 与 K', 'z-size'],
-      ['个人标定', 'calibration'],
+      ['有效 K 标定', 'calibration'],
     ],
   },
   {
@@ -66,5 +66,4 @@ export const operations = [
       ['漂移校正与自动化', 'automation'],
     ],
   },
-  { slug: 'records', title: '资料与个人经验', topics: [] },
 ]

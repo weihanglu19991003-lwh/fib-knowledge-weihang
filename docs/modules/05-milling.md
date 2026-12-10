@@ -4,6 +4,16 @@
 
 **Dwell time（驻留时间）** $\tau$ 指每遍在单个像素的束流开启时长。单电荷离子数的期望为 $N=I\tau/e$，遍数 $m$ 使累计量乘以 $m$。回扫、blanking 和停顿会增加机器用时，在理想模型中不增加曝光。蛇形只是定位教学用的一种访问顺序，具体图形也可逐行回扫。[NPL，扫描栅格与 blanking](../references.md#npl143)
 
+| 调整 | 直接作用 | 什么时候有利 |
+| --- | --- | --- |
+| 驻留 ↑，遍数不变 | 单点与平均剂量增加 | 先在试坑检查最低有用去除量。深槽中过长驻留易改变瞬时槽形和回填。 |
+| 驻留 ↓，遍数相应 ↑ | 总点剂量近似不变，照射分散 | 可在局部去除与排屑间获得更多访问机会。止束和回扫开销、漂移机会增加。 |
+| Overlap ↑，驻留不变 | 步长缩小，面剂量上升 | 处理条纹或剂量波纹时须同步检查过切。 |
+| Overlap ↑，保持面剂量 | 缩短驻留或按比例改遍数 | 适合隔离步长对均匀性的影响。 |
+| Defocus / Blur ↑ | 剂量峰值或相邻点覆盖条件改变 | 需要平滑大面积处理时先试坑，精边优先保持小尾部。 |
+| RID ↑ | 软件 Total Diameter 和计划步长可变化 | 查看界面实际报告的步长，再检查重叠和剂量。 |
+| 改 Scan Direction | 点的访问先后和前沿形貌改变 | 优先让靠近 ROI 的最后阶段通向开阔区域，记录另一面是否须镜像。 |
+
 <ScienceLab kind="dwell" figure="5.1" />
 
 NPL 图 26 比较 TiN 平行槽。100 pA、12 nm 步长下，$1\,\mathrm{µs}\times1200$、$120\,\mathrm{µs}\times10$ 和 $1.2\,\mathrm{ms}\times1$ 有相同的每点总驻留，却得到不同槽深与再沉积，单遍长驻留最明显。分散去除量能改变后续离子遇到的形貌与飞出固体的路径。多遍也会增加回扫开销和漂移机会。图 26 是给定材料和槽几何的实验，不能推广为所有材料的最佳遍数。[NPL，图 26a–d](../references.md#npl143) · [纳米结构扫描研究书目](../references.md#kolomiytsev)
@@ -30,7 +40,7 @@ $$\Phi_{\text{pass}}\approx\frac{I\tau}{e p_xp_y}.$$
 
 **Rectangle** 表示给定矩形中的去除或沉积图形。**RCS（Regular Cross Section）** 在西湖案例中用于开槽形成截面。**CCS（Cleaning Cross Section）** 用于薄片边界清理，方向影响哪些面最晚暴露、溅射物去向及边界保持。此处图解区分目标几何和访问顺序，准确的访问算法、深度权重和参数名单需相应软件手册。[西湖 UX，§7.3 与附表](../references.md#westlake-ux) · [NPL，双槽方向和再沉积](../references.md#npl143)
 
-<SciencePlate kind="patterns" number="5.4" />
+<MillingMechanism kind="patterns" />
 
 ## 深度和去除率标定 {#dose-depth}
 

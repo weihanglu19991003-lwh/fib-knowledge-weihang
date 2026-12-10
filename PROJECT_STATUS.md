@@ -1,5 +1,11 @@
 # 当前状态
 
+## v0.4 · Knowledge First
+
+基于 main 的 61b910e 开发。成像和探测器以原厂手册 Sequence M 第 3、4 章、公开 CX/UX 规格和 Westlake SOP 对读。验收记录见 [v0.4 复查报告](references/review-v04/report.md)。
+
+杯形 PTP 按用户参考重建宽加载臂、拉伸桥、闭合镂空和支撑脚。正视、轴测和加工区沿用同一轮廓，先前导出的 PTP 轮廓对应旧结构。载荷转换待标定。站内图形见[桌面与手机截图索引](references/review-v04/all-figures/README.md)。
+
 ## v0.3.1 修订分支
 
 基线为 PR #3 的 f64506a，其父提交为 PR #2 的 70bfd51。启动时两个 PR 均开放，main 为 e37b534。本次从 v0.3 建立 codex/fib-v0.3.1，保留原模块和旧记录格式。

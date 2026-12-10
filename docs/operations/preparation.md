@@ -1,6 +1,5 @@
 # 设备准备、共心与束心检查
 
-<CurrentOperation stage="设备准备、共心与束心检查" />
 
 ## 同一目标在两个视角中的位置 {#geometry}
 
@@ -19,5 +18,3 @@ Stage Rotation 旋转实物；Scan Rotation 重新定义屏幕上的扫描轴；
 <ScienceLab kind="defocus" figure="O2.2" />
 
 切换电流档可能切换孔径及光学条件，应先核查束心与焦斑。完整镜筒校准会影响后续用户的基准，只有参考特征重复显示对准误差并符合本机 SOP 时才进入授权调整。手册 Table 3-25 将离子束 Quad 2D 与调焦时的图像移动关联，L2 Modulator 可用于观察欠焦与过焦之间的位移。培训中所称 Quad Steering 在当前软件中的菜单与权限仍需本机核对。[手册 Table 3-25](../references.md#manual-m)
-
-<Notebook stage="设备准备与对准" />

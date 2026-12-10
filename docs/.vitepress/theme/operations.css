@@ -170,3 +170,97 @@
  .material-db .row-actions details {margin:.25rem 0}
  .material-db .row-actions button {margin-right:.4rem}
 }
+
+.knowledge-plate { margin:1.5rem 0 2rem; border:1px solid var(--fib-line); border-radius:10px; background:var(--fib-paper); overflow:hidden; }
+.knowledge-plate .plate-intro,.knowledge-plate figcaption,.knowledge-plate .plate-caption { padding:0 1rem; }
+.knowledge-plate .plate-intro h3 { margin:1rem 0 .28rem; font-size:1.1rem; }
+.knowledge-plate .plate-intro p,.knowledge-plate figcaption,.knowledge-plate .plate-caption { font-size:.84rem; line-height:1.6; }
+.knowledge-plate figcaption { margin:.65rem 0 1rem; }
+.knowledge-plate .scientific-svg { display:block; width:100%; margin:0; border:0; }
+.knowledge-plate svg text { font-size:15px; }
+.knowledge-plate svg text.small { font-size:13px; }
+.knowledge-plate svg text.strong { font-size:17px; font-weight:650; }
+.scientific-svg .shell,.knowledge-plate svg .chamber { fill:var(--fib-shell); stroke:var(--fib-ink); stroke-width:1.15; }
+.knowledge-plate svg .chamber { fill:var(--vp-c-bg); stroke:var(--fib-line); }
+.scientific-svg .cavity { fill:var(--fib-paper); stroke:var(--fib-ink); stroke-width:1.1; }
+.knowledge-plate svg .field { stroke-dasharray:3.5 3; }
+.knowledge-plate svg .beam,.knowledge-plate svg .signal-path { stroke-width:2.2; }
+.knowledge-plate svg .signal-path { stroke-linecap:round; }
+.knowledge-plate svg .detector-node { cursor:pointer; opacity:.65; }
+.knowledge-plate svg .detector-node circle { fill:var(--fib-paper); stroke:var(--fib-ink); stroke-width:1.5; }
+.knowledge-plate svg .detector-node.active { opacity:1; font-weight:700; }
+.knowledge-plate svg .detector-node.active circle { fill:var(--fib-se); }
+.explorer-inputs { padding:0 1rem; }
+.explorer-inputs .bias-choice { align-self:end; padding:.35rem 0; }
+.explorer-inputs .bias-choice input { display:inline; width:auto; }
+.detector-reading { border-block:1px solid var(--fib-line); padding:.8rem 1rem; background:var(--vp-c-bg); }
+.detector-reading strong,.detector-reading span { display:block; }
+.detector-reading span,.detector-reading dt { color:var(--vp-c-text-2); font-size:.78rem; }
+.detector-reading p { margin:.3rem 0; font-size:.85rem; }
+.detector-reading dl { display:grid; grid-template-columns:repeat(3,1fr); gap:1rem; margin:.75rem 0; }
+.detector-reading dd { margin:.25rem 0 0; font-size:.86rem; line-height:1.55; }
+.plan-view { margin:.85rem 1rem; }
+.plan-view summary { cursor:pointer; }
+.plan-view svg { max-width:460px; }
+.segment-box { display:grid; grid-template-columns:1.3fr 1fr; gap:.75rem; }
+.knowledge-plate button,.knowledge-plate .segment-box select { border:1px solid var(--fib-line); color:var(--vp-c-brand-1); border-radius:4px; padding:.2rem .55rem; }
+.knowledge-plate button[aria-pressed=true] { background:var(--vp-c-brand-soft); }
+.plate-actions { display:flex; flex-wrap:wrap; gap:.4rem; padding:0 1rem .5rem; }
+.knowledge-plate svg .dose-meter,.knowledge-plate svg .zone.state-2 { fill:var(--fib-se); }
+.knowledge-plate svg .zone.state-0 { fill:var(--fib-bse); }
+.knowledge-plate svg .zone.state-1 { fill:var(--fib-shell); }
+.knowledge-plate svg .ring.state-2 { stroke:var(--fib-se); }
+.knowledge-plate svg .ring.state-0 { stroke:var(--fib-bse); }
+.knowledge-plate svg .ring.state-1 { stroke:var(--fib-line); }
+.beam-panels { display:grid; grid-template-columns:repeat(2,1fr); gap:.65rem; padding:.4rem .8rem; }
+.beam-panels.lens-panels { grid-template-columns:repeat(3,1fr); }
+.detector-mechanism svg { max-width:630px; margin:auto !important; }
+@media(max-width:640px) {
+ .detector-reading dl { grid-template-columns:1fr; gap:.45rem; }
+ .beam-panels.lens-panels { grid-template-columns:1fr; }
+ .lens-panels svg { max-width:380px; margin:auto !important; }
+ .detector-section text { font-size:21px !important; }
+}
+@media(max-width:420px){.beam-panels,.segment-box {grid-template-columns:1fr}}
+.knowledge-plate svg .sensor { fill:var(--fib-shell); stroke:var(--fib-ink); stroke-width:1.25; }
+.knowledge-plate svg .detector-node.active .sensor { fill:var(--fib-se); }
+.scientific-svg .annotation { stroke:var(--fib-ink); stroke-width:.8; opacity:.6; fill:none; }
+.knowledge-plate svg .beam.inactive { opacity:.25; }
+.detector-section .detector-node { opacity:.78 !important; }
+.detector-section .detector-node.active { opacity:1 !important; }
+.knowledge-plate svg .pattern-cover { fill:var(--fib-cap); stroke:var(--fib-ion); stroke-width:1.1; }
+.knowledge-plate svg .pattern-floor { fill:var(--fib-shell); stroke:var(--fib-ink); stroke-width:.75; }
+.knowledge-plate svg .section-wall { fill:var(--fib-material); stroke:var(--fib-ink); stroke-width:1.15; }
+.knowledge-plate svg .machining-zone { fill:var(--fib-damage); stroke:var(--fib-ion); stroke-width:1; }
+.technical-panels { grid-template-columns:repeat(3,minmax(0,1fr)); }
+@media(max-width:760px){.technical-panels {grid-template-columns:1fr}.technical-panels svg{max-width:465px;margin:auto !important}}
+.knowledge-plate svg.mechanism-section { max-width:720px; }
+@media(max-width:540px){.mechanism-section text.small {font-size:18px!important}.mechanism-section text.strong{font-size:22px!important}}
+.knowledge-plate svg .segment-label { font-weight:650; paint-order:stroke; stroke:var(--fib-paper); stroke-width:2.5px; }
+.knowledge-plate .plan-view svg.stage-map { max-width:560px; margin:auto; }
+.knowledge-plate .plan-view svg.detector-segments { max-width:345px; }
+.scientific-svg .specimen-side { fill:color-mix(in srgb,var(--fib-material) 76%,var(--fib-ink)); stroke:none; }
+.scientific-svg .ptp-arrow { fill:none; stroke:var(--fib-load); stroke-width:2; stroke-linejoin:round; }
+.scientific-svg .tem-trench { fill:color-mix(in srgb,var(--fib-material) 70%,var(--fib-ink)); stroke:var(--fib-ink); stroke-width:1; }
+.scientific-svg .thermal-front,.scientific-svg .thermal-side,.scientific-svg .thermal-top,.scientific-svg .thermal-weld { stroke:var(--fib-ink);stroke-width:1;stroke-linejoin:round; }
+.scientific-svg .thermal-front { fill:var(--fib-material); }
+.scientific-svg .thermal-side { fill:color-mix(in srgb,var(--fib-material) 83%,var(--fib-ink)); }
+.scientific-svg .thermal-top { fill:color-mix(in srgb,var(--fib-material) 52%,var(--fib-paper)); }
+.scientific-svg .thermal-weld { fill:var(--fib-cap); }
+.scientific-svg .thermal-source { fill:var(--fib-cap);stroke:var(--fib-ion);stroke-width:1; }
+.scientific-svg .thermal-flux { stroke-dasharray:3.5 2.5;stroke-width:1.8; }
+.scientific-svg .scattering-core { fill:color-mix(in srgb,var(--fib-sem) 13%,transparent); stroke:none; }
+.scientific-svg .interface-a { --interface-material: var(--fib-material); }
+.scientific-svg .interface-b { --interface-material: var(--fib-cap); }
+.scientific-svg .interface-front,.scientific-svg .interface-top,.scientific-svg .interface-side {
+  stroke:var(--fib-ink);
+  stroke-width:1;
+  stroke-linejoin:round;
+}
+.scientific-svg .interface-front { fill:var(--interface-material); }
+.scientific-svg .interface-top { fill:color-mix(in srgb,var(--interface-material) 60%,var(--fib-paper)); }
+.scientific-svg .interface-side { fill:color-mix(in srgb,var(--interface-material) 78%,var(--fib-ink)); }
+.scientific-svg .tem-cap-side { fill:color-mix(in srgb,var(--fib-cap) 85%,var(--fib-ink)); stroke:var(--fib-ink); stroke-width:.8; }
+.scientific-svg .tem-nozzle { fill:var(--fib-ink); stroke:var(--fib-paper); stroke-width:.75; }
+.scientific-svg .tem-weld { fill:color-mix(in srgb,var(--fib-damage) 74%,var(--fib-cap)); stroke:var(--fib-ion); stroke-width:.8; }
+.scientific-svg .needle-highlight { fill:none; stroke:var(--fib-paper); stroke-width:1.1; stroke-linecap:round; opacity:.7; }

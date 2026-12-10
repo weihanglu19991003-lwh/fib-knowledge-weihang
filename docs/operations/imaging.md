@@ -1,6 +1,7 @@
 # SEM / FIB 找样与成像
 
-<CurrentOperation stage="SEM / FIB 找样与成像" />
+<CurrentOperation stage="imaging" />
+
 
 ## SEM 找样：先让目标可辨 {#sem}
 
@@ -20,11 +21,9 @@
 
 <ScienceLab kind="interaction" figure="O1.1" />
 <QuickReference />
-<Notebook stage="SEM 找样" />
 
 ## FIB 成像：用少量离子定位 {#fib}
 
 同一批离子产生可收集信号，也会引起溅射和注入。Snapshot 把曝光限定在一次扫描；连续刷新会累积电荷。若像素数、各点驻留及电流相同，把 HFW 减半使面积降至四分之一，平均面剂量增至四倍。高倍率找样前，可先在较宽视场保存标记，定位后再刷新小视场。西湖 UX 在转移前的观察环节使用 30 kV、41 pA，这个案例有具体步骤和设备背景。[西湖 UX §7.3](../references.md#westlake-ux) · [Si 侧壁损伤实测](../references.md#mayer)
 
 <ExposureLab ion />
-<Notebook stage="FIB 找样" />

@@ -1,4 +1,8 @@
 <script setup lang="ts">
+import { useId } from 'vue'
+import ArrowHead from './figures/ArrowHead.vue'
+import TemWorkflow from './figures/TemWorkflow.vue'
+const direction = useId()
 defineProps<{ kind: string }>()
 const detectors = [
   ['ETD', '侧向收集', 'SE', 'se'],
@@ -9,13 +13,6 @@ const detectors = [
   ['MD', '柱内收集', 'BSE', 'bse'],
   ['ABS / CBS', '西湖 UX 配置', 'BSE', 'bse'],
   ['STEM 3+', '薄样下方', 'BF / DF / HAADF', 'sem'],
-]
-const workflow = [
-  '定位与保护层',
-  '开槽与预减薄',
-  '释放与转移',
-  '上网与交替减薄',
-  '低能清理与检查',
 ]
 </script>
 <template>
@@ -177,7 +174,8 @@ const workflow = [
         :class="d[3]"
       />
       <text x="12" y="160" class="small">
-        {{ d[2] }} · {{ i === 7 ? '透射信号分区' : '定性轨迹，场与偏压影响收集' }}
+        {{ d[2] }} ·
+        {{ i === 7 ? '透射信号分区' : '定性轨迹，场与偏压影响收集' }}
       </text>
     </svg>
     <svg
@@ -204,68 +202,14 @@ const workflow = [
         />
       </g>
       <path d="M101 82q10-11 18 3-10 5-18-3Z" class="damage-fill" />
-      <path d="M76 31l20 41m-6-5 6 5v-8" class="ion" />
+      <defs><ArrowHead :id="direction + '-curtain'" /></defs>
+      <path d="M76 31l20 41" class="ion" :marker-end="'url(#' + direction + '-curtain)'" />
       <path d="M114 85l142-37" class="guide-line" />
       <text x="258" y="49" class="small">硬质夹杂</text>
       <text x="15" y="204" class="small">
         保护层下方的前缘起伏可沿加工方向延伸
       </text>
     </svg>
-    <svg
-      v-else
-      v-for="(title, i) in workflow"
-      viewBox="0 0 230 152"
-      class="scientific-svg"
-      role="img"
-      :aria-label="title"
-    >
-      <text x="13" y="24" class="panel-title">{{ title }}</text>
-      <g v-if="i < 2">
-        <path
-          d="M27 84l64-35 99 24-62 37Z M27 84l101 26v24L27 109Z M128 110l62-37v24l-62 37Z"
-          class="material"
-        />
-        <path d="M75 78l24-13 46 10-23 15Z" class="cap-material" />
-        <path
-          v-if="i === 1"
-          d="M55 84l14-8 47 12-15 9Z M108 61l13-7 43 10-12 8Z"
-          class="column-body"
-        />
-      </g>
-      <g v-else>
-        <path
-          v-if="i > 2"
-          d="M18 114l20-12v16l16 4V66l16-6v60l14 3v-8l14-3v22l-26 9-55-14Z"
-          class="cap-material"
-        />
-        <path
-          :d="
-            i === 2
-              ? 'M75 76l80-26 11 6-79 27Z M75 76l12 7v45l-12-7Z M87 83l79-27v44l-79 28Z'
-              : 'M66 84l94-29 5 3-94 30Z M66 84l5 4v42l-5-5Z M71 88l94-30v42l-94 30Z'
-          "
-          class="material"
-        />
-        <path
-          d="M75 76l80-26 11 6-79 27Z"
-          v-if="i === 2"
-          class="cap-material"
-        />
-        <path d="M66 84l94-29 5 3-94 30Z" v-else class="cap-material" />
-        <path v-if="i === 2" d="M12 43l51 24 20 14-22-8Z" class="column-body" />
-        <path v-if="i >= 3" d="M66 84l9 1 2 34-10 5Z" class="damage-fill" />
-        <path
-          v-if="i === 4"
-          d="M93 85l52-16v26l-51 16Z"
-          class="electron-cloud"
-        />
-        <path v-if="i === 4" d="M180 42l-30 33m7-3-7 3 2-8" class="ion" />
-        <path
-          v-if="i === 3"
-          d="M176 42l-20 27m4-1-4 1 1-5 M114 44l13 22m-4-2 4 2-1-4"
-          class="ion"
-        />
-      </g>
-    </svg>
+    <TemWorkflow v-else />
   </div>
 </template>

@@ -1,26 +1,13 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
-import { defaults, records, bindNotebook } from '../../lib/notebook'
-import { onMounted, onUnmounted } from 'vue'
+import { defaults } from '../../lib/reference-parameters'
 import { useOperation } from '../../lib/context'
 import { exposure, numberText as f } from '../../lib/operations'
 const props = defineProps<{ stage: string }>()
 const selected = ref(props.stage)
 const stages =
   props.stage === '5 kV 清理' ? ['5 kV 清理', '2 kV 清理'] : [props.stage]
-const id = ref(''),
-  note = ref('')
-const cases = computed(() =>
-  records.value.filter(
-    (r) =>
-      r.stage === selected.value &&
-      Number(r.current) > 0 &&
-      Number(r.voltage) > 0,
-  ),
-)
-const example = computed(
-  () => cases.value.find((r) => r.id === id.value) ?? defaults[selected.value],
-)
+const example = computed(() => defaults[selected.value])
 const { numeric, params, linked, toggle, shared } = useOperation()
 const t = numeric('thickness'),
   target = numeric('targetThickness'),
@@ -58,11 +45,6 @@ const total = computed(() =>
       )
     : null,
 )
-let stop: (() => void) | undefined
-onMounted(() => {
-  stop = bindNotebook((s) => (note.value = s))
-})
-onUnmounted(() => stop?.())
 </script>
 <template>
   <section class="op-box">
@@ -72,14 +54,8 @@ onUnmounted(() => stop?.())
     </button>
     <div class="op-inputs">
       <label
-        >阶段<select v-model="selected" @change="id = ''">
+        >阶段<select v-model="selected">
           <option v-for="s in stages">{{ s }}</option>
-        </select></label
-      >
-      <label
-        >参数案例<select v-model="id">
-          <option value="">西湖大学 UX SOP</option>
-          <option v-for="c in cases" :value="c.id">{{ c.name }}</option>
         </select></label
       >
       <label
@@ -128,7 +104,6 @@ onUnmounted(() => stop?.())
               f(budget * (1 - a / 100)) +
               ' nm。'
       }}
-      {{ note }}
     </p>
     <p class="op-note">
       厚度沿薄片法向测量，两侧按所选比例分配。当前开束时间是可编辑算例。实际端点仍需按观察结果判断。

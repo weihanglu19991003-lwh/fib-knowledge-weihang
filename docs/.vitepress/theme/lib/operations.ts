@@ -168,8 +168,8 @@ export function interfaceDose(
     qA,
     qB,
     charge,
-    hA: qA * kA,
-    hB: qB * kB,
+    hA: z,
+    hB: compensated ? z : qB * kB,
     time: (charge * 1000) / pA,
   }
 }
