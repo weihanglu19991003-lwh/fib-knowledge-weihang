@@ -91,7 +91,7 @@ export const plates: Record<string, Plate> = {
       ['M244 114l33 -28l-3 8m3 -8l-8 2','ion'],
     ], [[53,75,'SE'],[151,76,'BSE'],[278,81,'SI'],[21,194,'两处束斑仅为比较，未表示同步采集']])
   ]},
-  detectors: {title:'三种探测器所在区域', description:'按 CX/UX 规格书分类与西湖 UX 配置读图。位置只分柱内、镜筒内和样品腔等层级。ABS/CBS 仅标西湖 UX 的可伸缩探测器，未推定安装角或本机位置。', panels:[
+  detectors: {title:'探测器位置与信号收集路径', description:'按 CX/UX 规格书分类与西湖 UX 配置读图。位置只分柱内、镜筒内和样品腔等层级。ABS/CBS 仅标西湖 UX 的可伸缩探测器，未推定安装角或本机位置。', panels:[
     panel('探测区域 · 非工程装配图', [
       ['M121 36H214V134H121Z','column-body'],
       ['M27 141H330V184H27Z','column-body'], ['M136 172H198V179H136Z','material'],
@@ -163,7 +163,7 @@ export const plates: Record<string, Plate> = {
       ['M151 65V163M210 65V163','guide-line']
     ], [[18,192,'A 面 → 清理边界'],[216,192,'清理边界 ← B 面']])
   ]},
-  tem: {title:'Lift-out 后的减薄和抛光', description:'阶段间逐次复核 ROI、截面厚度和两面损伤。尺寸为工艺示意，不表示设备接受范围。', panels:[
+  tem: {title:'从定位、转移到两面减薄与清理', description:'阶段间逐次复核 ROI、截面厚度和两面损伤。尺寸为工艺示意，不表示设备接受范围。', panels:[
     lamella('A · 粗减薄','L246 166H94',[['M42 107H93l-7 -4m7 4l-7 4','ion']],'保留足够几何余量与机械支撑'),
     panel('B · 中间与精减薄', [
       ['M143 83H218V96H143Z','cap-material'],['M143 96H218L224 168H137Z','material'],

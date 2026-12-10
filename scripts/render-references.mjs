@@ -7,7 +7,7 @@ const normalizedDois = new Set()
 for (const entry of entries) {
   if (!/^[a-z][a-z0-9-]*$/.test(entry.id) || ids.has(entry.id)) throw Error('Invalid or duplicate source ID ' + entry.id)
   ids.add(entry.id)
-  if (!entry.url.startsWith('https://') || !entry.scope || !entry.locator || !entry.state) throw Error('Incomplete evidence entry ' + entry.id)
+  if (!(entry.privateSource ? entry.url === null : entry.url.startsWith('https://')) || !entry.scope || !entry.locator || !entry.state) throw Error('Incomplete evidence entry ' + entry.id)
   if (entry.doi) {
     const doi = entry.doi.toLowerCase()
     if (normalizedDois.has(doi)) throw Error('Duplicate DOI ' + doi)
@@ -26,10 +26,11 @@ for (const [heading, sources] of groups) {
     page += '- **读到的位置**　' + entry.locator + '。查阅于 ' + entry.accessed + '。\n'
     page += '- **支持范围**　' + entry.supports + ' ' + entry.scope + '\n'
     page += '- **阅读指导**　' + entry.reading + '\n'
-    page += '- [原始资源](<' + entry.url + '>)' + (entry.doi ? ' · DOI ' + entry.doi : '') + '\n'
+    if (entry.privateSource) page += '- 授权资料。公开目录仅列书目与核读位置。\n'
+    else page += '- [原始资源](<' + entry.url + '>)' + (entry.doi ? ' · DOI ' + entry.doi : '') + '\n'
   }
 }
-page += '\n## 特殊材料与未读资料\n\n特殊材料先读厂商应用资料中的材料权衡，再按材料、离子种类和温度寻找原始案例。型号匹配的本机手册、绝对探测器位置、部分论文正文与独立实验标定仍待补齐。访问失败和仅核对书目的资料保留在研究队列。\n'
+page += '\n## 特殊材料与未读资料\n\n特殊材料先读厂商应用资料中的材料权衡，再按材料、离子种类和温度寻找原始案例。目标机的软件版本、绝对探测器位置、部分论文正文与独立实验标定仍待补齐。访问失败和仅核对书目的资料保留在研究队列。\n'
 
 if (process.argv.includes('--check')) {
   if (await readFile(output, 'utf8') !== page) throw Error('Run node scripts/render-references.mjs to update the public catalogue.')

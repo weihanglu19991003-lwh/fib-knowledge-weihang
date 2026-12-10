@@ -51,3 +51,5 @@ $$E_{\rm landing}[\mathrm{eV}]=1000V_{\rm column}[\mathrm{kV}] + V_s[\mathrm V].
 5 kV 柱压与 −2 kV 样品偏压理想得到 3 keV。把柱压直接设为 3 kV 并接地也得到 3 keV，但柱内探针形成和出射电子轨迹可以不同。能量余额非正时模型不再提供正常入射成像。规格书给出减速偏压范围 0 至 −4 kV，CX 标选配。图的范围是用于刻画截止条件的教学输入。[CX，Electron optics](../references.md#tf-cx) · [UX，Electron optics](../references.md#tf-ux) · [推导假设](../references.md#m1)
 
 <ScienceLab kind="deceleration" figure="2.6" />
+
+[进入对应操作流程并使用本页所学](../operations/imaging.md)

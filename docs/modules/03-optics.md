@@ -31,3 +31,5 @@ $\sigma$ 加倍时峰值变为四分之一。离焦位置、样品面 $\sigma$ �
 ## 束心与选档变动 {#alignment}
 
 **Aperture alignment** 调整光阑与束轴的对中，**Beam shift** 用偏转改变样品面靶点。**Quad steering** 是指通过多极偏转控制束路的校正类操作，具体 UI 行为须与本机软件文档相对照。**Lens alignment** 与焦点、轴对中相关，不能用任意 beam shift 抵消所有离轴像差。改变电流若涉及另一光阑或光学条件，先在可牺牲区域检查焦点、像散、实际束心与成像/加工边界，之后再回 ROI。[NPL，Setup 与初步聚焦](../references.md#npl143) · [西湖 UX，§6.6](../references.md#westlake-ux)
+
+[进入对应操作流程并使用本页所学](../operations/preparation.md)

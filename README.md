@@ -51,3 +51,9 @@ npm run test:e2e
 ## 长期维护
 
 开始开发前阅读 [AGENTS.md](AGENTS.md)、[CHANGELOG.md](CHANGELOG.md)、[ROADMAP.md](ROADMAP.md)、[CONTRIBUTING.md](CONTRIBUTING.md)、[REFERENCES.md](REFERENCES.md) 、[PROJECT_STATUS.md](PROJECT_STATUS.md) 与 [FIGURE_GUIDELINES.md](FIGURE_GUIDELINES.md)。
+
+## v0.3 操作流程
+
+八条流程位于 [docs/operations](docs/operations)，从找样到精减薄、力学试样、界面补偿和可编程路径。打开 [TEM 薄片](docs/operations/tem.md) 可直接比较分段加工、反算锥度、查询材料倍率与记录个人参数。浏览器数据保存在当前站点的 LocalStorage，CSV / JSON 用于迁移和备份。
+
+科学推导、文件格式、配方备份与测试坑数据服务位于主题的 lib 目录。离线工具不连接显微镜。构建后 check:links 同时检查本地资料路径和未经允许的原始文件类型。

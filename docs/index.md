@@ -7,6 +7,19 @@ title: 学习路线
 
 面向 **Helios 5 CX / UX** 的 FIB 交互教材。章节中可以直接操作科学图解，用定性机制或明确假设的数值模型理解一次调参会改变什么。
 
+## 按上机流程查阅
+
+| 操作阶段 | 在本页可以做什么 |
+| --- | --- |
+| [SEM / FIB 成像](./operations/imaging.md) | 比较找样条件、驻留、视场与累计剂量 |
+| [设备准备与对准](./operations/preparation.md) | 判断离共心、焦点、像散与投影长度 |
+| [基础加工与标定](./operations/milling.md) | 核对 RID、步长、材料 K 和 Z Size |
+| [TEM 薄片制备](./operations/tem.md#fine) | 从定位到低压清理，在精减薄时计算电荷、热曲线与补偿角 |
+| [微纳力学样品](./operations/mechanics.md) | 设计柱、狗骨或一体式 PTP，比较加工余量 |
+| [异质材料](./operations/interfaces.md) | 比较两相界面的台阶与局部驻留 |
+| [可编程加工](./operations/programming.md) | 逐点播放扫描路径，检查离线文件 |
+| [资料与个人经验](./operations/records.md) | 保存、比较与备份本机配方 |
+
 ## 从你手头的问题出发
 
 | 我想理解 | 建议阅读顺序 |

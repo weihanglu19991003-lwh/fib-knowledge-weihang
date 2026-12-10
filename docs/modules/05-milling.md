@@ -18,11 +18,11 @@ $$\Phi_{\text{pass}}\approx\frac{I\tau}{e p_xp_y}.$$
 
 <ScienceLab kind="overlap" figure="5.2" />
 
-在同一 $\tau$ 下，两个方向都由 0% 改为 50% 会把单个像素占据的面积变为四分之一，离子面剂量变为四倍。若保持剂量，驻留应降为四分之一。若可设的最短驻留无法达到该值，需联合考虑电流、遍数、图形尺寸和软件限制。**Relative Interaction Diameter** 属于软件的束斑或相互作用尺寸定义，须核查对应版本的参考值与换算方式，不能直接视为实测 FWHM。
+在同一 $\tau$ 下，两个方向都由 0% 改为 50% 会把单个像素占据的面积变为四分之一，离子面剂量变为四倍。若保持剂量，驻留应降为四分之一。若可设的最短驻留无法达到该值，需联合考虑电流、遍数、图形尺寸和软件限制。**Relative Interaction Diameter** 在 Sequence M 的零重叠案例中，从 0% 改到 100% 会让步长由一倍束径变为两倍；一般条件使用界面报告的 Total Diameter 对照，而非把它当作实测 FWHM。[手册核读与算例](../operations/milling.md#pitch)
 
 ## 离焦、Blur 与有效面积 {#defocus}
 
-固定总电流、径向 Gaussian 时，样品面束宽 $\sigma$ 增大使峰值按 $1/\sigma^2$ 下降，并把更多剂量分配到边缘。这个变化可能减弱高峰带来的不均，也可能扩大加工边界。软件 **Blur** 是否实施离焦及其与实测束斑的关系需本机校准。改变模型束宽并不自动改变重叠工具里输入的 $d$，因为这两个模型分别用 $\sigma$ 与线性直径描述分布。[束流剖面与单位](./03-optics.md#defocus) · [模型说明](../references.md#m1)
+固定总电流、径向 Gaussian 时，样品面束宽 $\sigma$ 增大使峰值按 $1/\sigma^2$ 下降，并把更多剂量分配到边缘。这个变化可能减弱高峰带来的不均，也可能扩大加工边界。Sequence M 的 **Blur** 指定附加模糊直径，**Defocus** 指定焦平面轴向偏移，两者与实测束斑之间的关系需本机校准。[手册 Ch. 7](../references.md#manual-m)改变模型束宽并不自动改变重叠工具里输入的 $d$，因为这两个模型分别用 $\sigma$ 与线性直径描述分布。[束流剖面与单位](./03-optics.md#defocus) · [模型说明](../references.md#m1)
 
 <ScienceLab kind="defocus" figure="5.3" />
 
@@ -37,3 +37,5 @@ $$\Phi_{\text{pass}}\approx\frac{I\tau}{e p_xp_y}.$$
 **Depth/Z size** 表示计划去除的几何深度。**Application File** 将材料模型及扫描设定关联到过程计划。使用单位电荷去除体积 $S_{\mathcal V}$（例如 µm³/nC）的线性近似，$\mathcal V\approx S_{\mathcal V}It$。实验中可以对同电压、角度、电流档与扫描策略做一组测试槽，测量去除体积，拟合 $\mathcal V$ 对 $Q$ 的局部斜率，再检查不同深度是否保有这个斜率。
 
 深槽的再沉积、材料分层、入射角变化和束斑边缘使实际去除率偏离体材料标定。计划深度也不是最终薄片厚度。薄片厚度是两面之间的剩余距离，需要分别观察两面的去除及 ROI 位置。[NPL，图 26d 的深度偏差](../references.md#npl143) · [薄片厚度与清理](./07-tem.md#polishing)
+
+[进入对应操作流程并使用本页所学](../operations/milling.md)
