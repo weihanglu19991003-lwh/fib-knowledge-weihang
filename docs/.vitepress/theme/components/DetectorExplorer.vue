@@ -26,7 +26,50 @@ watch(modes, (options) => (mode.value = options[0]?.label ?? ''), {
 const signal = computed(
   () => modes.value.find((o) => o.label === mode.value) ?? modes.value[0],
 )
+const modeMismatch = computed(
+  () =>
+    beam.value === 'SEM' &&
+    ['ETD', 'ICE'].includes(selected.value) &&
+    lens.value !== 'Field-Free',
+)
+const availability = computed(() => {
+  if (['DBS', 'STEM 3+', 'EDS'].includes(selected.value)) return '选配'
+  if (model.value === 'CX' && ['ICE', 'ICD', 'MD'].includes(selected.value))
+    return '选配'
+  return '标准配置'
+})
+const mixedSignal = computed(
+  () => decel.value && ['MD', 'ICD'].includes(selected.value),
+)
+const compatibility = computed(() => {
+  if (selected.value === 'CCD')
+    return '光学 / 红外腔室相机，独立于粒子束和物镜采集。'
+  if (modeMismatch.value)
+    return '手册表 4-1 将此电子束探测器列在 Mode 1。切到 Field-Free 可见对应路径。'
+  if (beam.value === 'FIB')
+    return selected.value === 'ICE'
+      ? '手册给出此离子束读出；FIB 取像时关闭减速。'
+      : '离子激发的电子可进入侧置探测器；具体离子束预设待本机确认。'
+  if (mixedSignal.value)
+    return '减速下柱内通道混收 SE 和 BSE，比例随偏压和工作距离改变。'
+  if (decel.value && !['ETD', 'ICE', 'TLD', 'DBS'].includes(selected.value))
+    return '该探测器、物镜与减速场的联合预设待本机确认。'
+  if (decel.value)
+    return '样品偏压会重新分配出射电子的能量和方向。此子模式与偏压组合的可用范围待本机确认。'
+  if (selected.value === 'EDS')
+    return lens.value === 'EDX'
+      ? '手册推荐 Mode 3 进行 XEDS 分析。'
+      : '光子路径可见，本组合的采集预设待本机确认。'
+  if (
+    selected.value === 'TLD' &&
+    lens.value !== 'Immersion' &&
+    mode.value !== 'SE'
+  )
+    return 'TLD 子通道有模式及倍率偏好，此具体组合待本机确认。'
+  return '手册表 4-1 列有该通道的物镜模式。可用倍率和具体读出还随附件、工作距离及软件版本改变。'
+})
 const path = computed(() => {
+  if (modeMismatch.value) return []
   const id = selected.value,
     kind = signal.value?.path,
     [x, y] = detector.value.at
@@ -56,13 +99,17 @@ const path = computed(() => {
 })
 const color = computed(() => {
   const type = signal.value?.path
-  return type === 'si'
-    ? 'ion'
-    : type === 'se'
-      ? 'se'
-      : type === 'bf' || type === 'df' || type === 'haadf'
-        ? 'sem'
-        : 'bse'
+  const colors: Record<string, string> = {
+    si: 'ion',
+    se: 'se',
+    bse: 'bse',
+    xray: 'xray-ray',
+    optical: 'optical-ray',
+    bf: 'sem',
+    df: 'sem',
+    haadf: 'sem',
+  }
+  return colors[type ?? ''] ?? 'custom-ray'
 })
 function choose(id: string) {
   if (choices.value.some((d) => d.id === id)) selected.value = id
@@ -82,13 +129,13 @@ function toggle(i: number) {
     <div class="plate-intro">
       <h3>从样品出发，追踪信号到探测器</h3>
       <p>
-        系统剖面按功能定位。切换信号观察收集路径，并在腔体俯视图核对
+        总览叠加各个可安装位置。高亮显示当前选择，下方列出型号配置及模式依据。腔体俯视图标出
         ETD、ICE、CCD 与腔门。
       </p>
     </div>
     <div class="op-inputs explorer-inputs">
       <label
-        >设备<select v-model="model">
+        >设备<select v-model="model" aria-label="设备">
           <option>UX</option>
           <option>CX</option>
         </select></label
@@ -110,7 +157,11 @@ function toggle(i: number) {
         </select></label
       >
       <label
-        >SEM Mode<select v-model="lens" :disabled="beam === 'FIB'">
+        >SEM Mode<select
+          v-model="lens"
+          aria-label="SEM Mode"
+          :disabled="beam === 'FIB'"
+        >
           <option>Field-Free</option>
           <option>Immersion</option>
           <option>EDX</option>
@@ -275,15 +326,40 @@ function toggle(i: number) {
         data-signal-path="true"
         marker-end="url(#detector-arrow)"
       />
+      <path
+        v-if="mixedSignal"
+        :d="`M350 372Q375 314 357 251L357 ${detector.at[1] + 15}L${detector.at[0] + 8} ${detector.at[1]}`"
+        class="se signal-path"
+        data-signal-path="true"
+        marker-end="url(#detector-arrow)"
+      />
       <path d="M39 471h22m153 0h22m155 0h22" class="annotation" />
       <text x="68" y="477" class="small">入射束沿柱轴</text>
       <text x="243" y="477" class="small">信号箭头</text>
       <text x="420" y="477" class="small">柱内功能示意</text>
     </svg>
+    <div class="signal-key" aria-label="信号图例">
+      <span
+        v-for="[css, label] in [
+          ['se', 'SE'],
+          ['bse', 'BSE'],
+          ['ion', 'SI'],
+          ['xray-ray', 'X 射线'],
+          ['optical-ray', '光学 / 红外'],
+        ]"
+        :key="css"
+        ><svg width="24" height="10" aria-hidden="true" class="signal-swatch">
+          <path d="M1 5h22" :class="css" /></svg
+        >{{ label }}</span
+      >
+    </div>
     <div class="detector-reading" aria-live="polite">
       <div>
         <span>{{ detector.group }}</span
-        ><strong>{{ selected }} · {{ signal?.signal }}</strong>
+        ><strong
+          >{{ selected }} ·
+          {{ mixedSignal ? 'SE 与 BSE 混合收集' : signal?.signal }}</strong
+        >
         <p>{{ detector.hardware }}</p>
       </div>
       <dl>
@@ -301,19 +377,10 @@ function toggle(i: number) {
         </div>
       </dl>
       <p class="op-note">
-        {{ model }} ·
-        {{
-          model === 'CX' && ['ICD', 'MD', 'ICE'].includes(selected)
-            ? 'CX 规格将此探测器列为选配。'
-            : detector.optional
-              ? '按本机选件核对。'
-              : '按本机配置核对。'
+        {{ model }} 规格 · {{ availability }}。本机安装情况未知。{{
+          compatibility
         }}
-        {{
-          decel
-            ? '负样品偏压将低能出射电子加速并趋向轴线，主图路径为定性示意。'
-            : ''
-        }}
+        <span v-if="decel">负样品偏压加速出射电子，使低能电子更趋向光轴。</span>
       </p>
     </div>
     <details class="plan-view">

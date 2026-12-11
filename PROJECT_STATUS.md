@@ -1,5 +1,9 @@
 # 当前状态
 
+## v0.4.1 教材原理修订
+
+基于合并 PR #5、#6 的 main（a108c8d）。新增公式采用教学光学参数，探测器组合以 Sequence M 与两份规格书核验。逐章对比、验算与页面截图见[验收记录](references/review-v041/report.md)。
+
 ## v0.4 · Knowledge First
 
 基于 main 的 61b910e 开发。成像和探测器以原厂手册 Sequence M 第 3、4 章、公开 CX/UX 规格和 Westlake SOP 对读。验收记录见 [v0.4 复查报告](references/review-v04/report.md)。

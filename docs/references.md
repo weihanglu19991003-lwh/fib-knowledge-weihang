@@ -224,8 +224,8 @@ Thermo Fisher Scientific · 2025 · PN 1207413 · Sequence M · October 2025 · 
 
 梁美蘭 · 2022 · 2022-10-31 · **核读相关章节**
 
-- **读到的位置**　§1.2、§4.3 与 §4.4。查阅于 2026-12-10。
-- **支持范围**　Helios NanoLab G3 CX 的保护层、挖沟及截面制备案例。 仅适用于资料标明的系列或型号，目标机配置和版本需另查。
+- **读到的位置**　§1.2、§2.2.1–2、§4.3 与 §4.4。查阅于 2026-12-10。
+- **支持范围**　Helios NanoLab G3 CX 的 LMIS 引出与抑制极，以及保护层、挖沟和截面制备案例。 仅适用于资料标明的系列或型号，目标机配置和版本需另查。
 - **阅读指导**　按目录和页节在授权副本中核对。
 - 授权资料。公开目录仅列书目与核读位置。
 
@@ -304,6 +304,109 @@ National Institute of Standards and Technology · 未标年份 · Table 3 · Z =
 - **支持范围**　铁 K 吸收边为 7.112 keV。 15 kV 是教材按电离阈值选择的试拍条件。
 - **阅读指导**　先读 K 行的能量，再用入射能除以阈值计算过电压比。
 - [原始资源](<https://physics.nist.gov/PhysRefData/XrayMassCoef/ElemTab/z26.html>)
+
+## 电子光学设计
+
+### Electron-probe diameter {#jeol-probe}
+
+JEOL · 未标年份 · 在线词条 · **正文**
+
+- **读到的位置**　探针直径定义与图 1–2。查阅于 2026-12-11。
+- **支持范围**　四项等效直径的平方和、半角竞争与电流/束能比较。 通用光学说明，不代表 Helios 内部结构。
+- **阅读指导**　探针直径定义与图 1–2。
+- [原始资源](<https://www.jeol.com/words/semterms/20121024.063858.php>)
+
+### Objective lens {#jeol-objective}
+
+JEOL · 未标年份 · 在线词条 · **正文**
+
+- **读到的位置**　结构分类与电磁静电复合段。查阅于 2026-12-11。
+- **支持范围**　物镜位置、聚焦、磁路与静电复合。 通用光学说明，不代表 Helios 内部结构。
+- **阅读指导**　结构分类与电磁静电复合段。
+- [原始资源](<https://www.jeol.com/words/semterms/20121024.054458.php>)
+
+### In-lens objective lens {#jeol-inlens}
+
+JEOL · 未标年份 · 在线词条 · **正文**
+
+- **读到的位置**　试样位置、焦距与磁场说明。查阅于 2026-12-11。
+- **支持范围**　样品置于极靴间，短焦距与强场减小像差。 通用光学说明，不代表 Helios 内部结构。
+- **阅读指导**　试样位置、焦距与磁场说明。
+- [原始资源](<https://www.jeol.com/words/semterms/20121024.011900.php>)
+
+### Semi-in-lens objective lens {#jeol-semi}
+
+JEOL · 未标年份 · 在线词条 · **正文**
+
+- **读到的位置**　snorkel 结构与透镜外试样说明。查阅于 2026-12-11。
+- **支持范围**　外伸磁场在试样空间与成像性能间折中。 通用光学说明，不代表 Helios 内部结构。
+- **阅读指导**　snorkel 结构与透镜外试样说明。
+- [原始资源](<https://www.jeol.com/words/semterms/20121024.051258.php>)
+
+### 減速法（Beam deceleration） {#jeol-decel}
+
+JEOL · 未标年份 · 在线词条 · **正文**
+
+- **读到的位置**　图 1–2 与入射能相同的光路比较。查阅于 2026-12-11。
+- **支持范围**　柱内能量与着陆能分离以及近样品场对聚焦的影响。 通用光学说明，不代表 Helios 内部结构。
+- **阅读指导**　图 1–2 与入射能相同的光路比较。
+- [原始资源](<https://www.jeol.co.jp/words/semterms/20121024.031259.html>)
+
+### SEMOS: a scanning electron microscope optical simulator for instrumental performance optimization {#semos}
+
+Han 等 · 2025 · 期刊文章 · **全文**
+
+- **读到的位置**　光学模块、光阑优化与 SPOT 表示例。查阅于 2026-12-11。
+- **支持范围**　源、透镜几何和激励共同决定探针与可用电流。 论文的模拟镜柱有专用参数。
+- **阅读指导**　光学模块、光阑优化与 SPOT 表示例。
+- [原始资源](<https://doi.org/10.1186/s40543-025-00518-9>) · DOI 10.1186/s40543-025-00518-9
+
+### High-resolution focused ion beams {#orloff-fib}
+
+Jon Orloff · 1993 · 期刊文章 · **摘要**
+
+- **读到的位置**　作者摘要，LMIS 与聚焦系统。查阅于 2026-12-11。
+- **支持范围**　场发射源、液态金属离子源与高分辨聚焦。 摘要不提供 Helios 低压束斑曲线。
+- **阅读指导**　作者摘要，LMIS 与聚焦系统。
+- [原始资源](<https://doi.org/10.1063/1.1144104>) · DOI 10.1063/1.1144104
+
+## 材料专属研究
+
+### Single crystal diamond micro-disk resonators by focused ion beam milling {#diamond-disks}
+
+Graziosi 等 · 2018 · 期刊文章 · **摘要**
+
+- **读到的位置**　摘要，微盘制备与损伤后处理。查阅于 2026-12-11。
+- **支持范围**　单晶金刚石加工中使用接地保护及后处理。 深反应离子刻蚀和 FIB 联合制程。
+- **阅读指导**　摘要，微盘制备与损伤后处理。
+- [原始资源](<https://doi.org/10.1063/1.5051316>) · DOI 10.1063/1.5051316
+
+### Simulation of Silicon Carbide Sputtering by a Focused Gallium Ion Beam {#sic-ga}
+
+Rumyantsev 等 · 2022 · 期刊文章 · **摘要**
+
+- **读到的位置**　摘要，矩形区域、TEM/EDX 与模拟比较。查阅于 2026-12-11。
+- **支持范围**　SiC 的 Ga 注入和溅射用截面测量约束模拟。 单项实验及模拟，不推算本机 K。
+- **阅读指导**　摘要，矩形区域、TEM/EDX 与模拟比较。
+- [原始资源](<https://doi.org/10.1134/S1063782622130085>) · DOI 10.1134/S1063782622130085
+
+### Focused Ion-Beam (FIB) Nanomachining of Silicon Carbide (SiC) Stencil Masks for Nanoscale Patterning {#sic-mask}
+
+Zamani 等 · 2012 · 期刊文章 · **摘要**
+
+- **读到的位置**　摘要，薄膜材料与厚度范围。查阅于 2026-12-11。
+- **支持范围**　多晶、3C 和非晶 SiC 薄膜的掩模加工案例。 薄膜特征尺寸不等于束斑。
+- **阅读指导**　摘要，薄膜材料与厚度范围。
+- [原始资源](<https://doi.org/10.4028/www.scientific.net/MSF.717-720.889>) · DOI 10.4028/www.scientific.net/MSF.717-720.889
+
+### Dry etching of aluminum nitride by an ion beam {#aln-etch}
+
+Demidov 等 · 1997 · 期刊文章 · **摘要**
+
+- **读到的位置**　出版社摘要，外延及磁控溅射层。查阅于 2026-12-11。
+- **支持范围**　AlN 的干刻速率依赖过程条件，报告台面形成与表面平整。 束种与束流档未由摘要确定。
+- **阅读指导**　出版社摘要，外延及磁控溅射层。
+- [原始资源](<https://doi.org/10.1134/1.1261712>) · DOI 10.1134/1.1261712
 
 ## 特殊材料与未读资料
 

@@ -1,6 +1,7 @@
 <script setup lang="ts">
+import { lineProfile, integratedLineCharge } from '../lib/probe'
 import ArrowHead from './figures/ArrowHead.vue'
-import { electronEnvelope, electronCore, electronPaths, backscatter } from '../lib/scattering'
+import { electronEnvelope, electronPaths, backscatter } from '../lib/scattering'
 import { computed, ref, useId } from 'vue'
 defineProps<{ kind: 'electron' | 'ion' | 'current' | 'lens' }>()
 const equal = ref(false)
@@ -17,17 +18,12 @@ const currents = computed(() => [
   { pa: 100, t: equal.value ? 2 : 10, core: 27, tail: 81, tailFraction: 0.16 },
 ])
 type Profile = (typeof currents.value)[number]
-function profilePath(c: Profile, part: 'total' | 'tail') {
-  return Array.from({ length: 129 }, (_, i) => {
-    const x = (i - 64) * 2
-    const gaussian = (sigma: number) =>
-      Math.exp(-0.5 * (x / sigma) ** 2) / (Math.sqrt(2 * Math.PI) * sigma)
-    const core = (1 - c.tailFraction) * gaussian(c.core)
-    const tail = c.tailFraction * gaussian(c.tail)
-    const intensity = c.pa * (part === 'tail' ? tail : core + tail)
-    return (
-      (i ? 'L' : 'M') + (57 + i * 2) + ' ' + (203 - 88 * intensity).toFixed(2)
-    )
+function profilePath(c: Profile, part: 'total' | 'tail', cumulative = false) {
+  return Array.from({ length: 257 }, (_, i) => {
+    const x = i - 128
+    const current = lineProfile(x, c.pa, c.core, c.tail, c.tailFraction)[part]
+    const y = cumulative ? 324 - integratedLineCharge(current, c.t) * 5600 : 203 - 88 * current
+    return (i ? 'L' : 'M') + (57 + i) + ' ' + y.toFixed(2)
   }).join(' ')
 }
 const lensModes = [
@@ -73,13 +69,19 @@ const lensModes = [
             :marker-end="'url(#' + direction + i + ')'"
           />
           <template v-if="kind === 'electron'">
+            <path :d="i ? 'M142 39l6 42h4l6-42' : 'M136 39l8 42h12l8-42'" class="electron-cloud"/>
+            <rect x="24" y="82" width="252" height="4" class="escape-band"/>
             <g :transform="'translate(150 81) scale(' + item.factor + ')'">
               <path :d="electronEnvelope" class="electron-cloud" />
-              <path :d="electronCore" class="scattering-core" />
+
               <path v-for="path in electronPaths" :key="path" :d="path" class="sem fine" />
-              <path :d="backscatter" class="bse" />
+
             </g>
-            <path :d="`M${150+56*item.factor} 81Q204 65 216 49`" class="bse" :marker-end="'url(#' + direction + i + ')'" />
+            <path :d="backscatter" :transform="'translate(150 81) scale('+(i ? .78 : .48)+' '+(i ? .88 : .34)+')'" class="bse"/>
+            <path :d="i?'M147 90C136 106 119 128 125 151Q145 175 170 157C184 141 169 111 154 91Z':'M148 88Q138 99 144 108Q154 117 161 106Q160 96 153 88Z'" class="xray-volume"/>
+            <path :d="i?'M166 133L242 97':'M155 100L242 97'" class="xray-ray"/>
+            <text x="216" y="113" class="small">X 射线</text>
+            <path :d="`M${150 + 56 * (i ? 0.78 : 0.48)} 81Q204 65 216 49`" class="bse" :marker-end="'url(#' + direction + i + ')'" />
             <path :d="`M${150-7*item.factor} ${81+9*item.factor}Q123 76 106 54`" class="se" :marker-end="'url(#' + direction + i + ')'" />
             <text x="223" y="49" class="small">BSE</text>
             <text x="82" y="48" class="small">SE</text>
@@ -102,7 +104,7 @@ const lensModes = [
         {{
           kind === 'ion'
             ? '同一靶材和入射方向，低能 Ga⁺ 通常有较浅的射程。表面逃逸原子与留在靶内的缺陷来自不同部分的碰撞级联。'
-            : '低能区体积通常较浅。SE 的逃逸仍受浅表层限制，BSE 可从更深处返回；探针直径由电子光学另行决定。'
+            : '蓝色束包络在表面给出入射探针，材料内蓝区标记散射范围。表面绿带为 SE 逃逸层，紫线为返回表面的 BSE，斜线指向特征 X 射线生成区。两档均假设高于所选壳层阈值。'
         }}
         图中尺寸为机制示意。
       </figcaption>
@@ -116,13 +118,13 @@ const lensModes = [
         <svg
           v-for="c in currents"
           :key="c.pa"
-          viewBox="0 0 354 322"
+          viewBox="0 0 354 428"
           class="scientific-svg"
           role="img"
           :aria-label="c.pa + ' pA 束宽、尾部与曝光电荷'"
         >
           <text x="21" y="31" class="strong">{{ c.pa }} pA · {{ c.t }} s</text>
-          <text x="22" y="60" class="small">线剖面电流密度 (pA/nm)</text>
+          <text x="68" y="56" class="small">线剖面电流密度 (pA/nm)</text>
           <path
             d="M57 71v132h256 M57 159h256m-256-44h256m-256-44h256M185 71v132"
             class="grid-line"
@@ -140,26 +142,21 @@ const lensModes = [
           </text>
           <path :d="profilePath(c, 'total')" class="ion curve" />
           <path :d="profilePath(c, 'tail')" class="bse dashed" />
-          <text x="58" y="226" class="small">−128</text>
-          <text x="182" y="226" class="small">0</text>
-          <text x="290" y="226" class="small">128</text>
-          <text x="150" y="247" class="small">离束轴距离 (nm)</text>
-          <rect x="57" y="264" width="256" height="12" rx="4" class="cavity" />
-          <rect
-            x="57"
-            y="264"
-            :width="(256 * c.pa * c.t) / 1000"
-            height="12"
-            rx="4"
-            class="dose-meter"
-          />
-          <text x="57" y="300" class="small">
-            总电荷 {{ ((c.pa * c.t) / 1000).toFixed(2) }} nC
-          </text>
+          <text x="68" y="224" class="small">累计电荷线密度 (pC/nm)</text>
+          <path d="M57 240v84h256 M57 296h256m-256-28h256m-256-28h256" class="grid-line"/>
+          <path d="M57 240v84h256" class="dimension"/>
+          <text v-for="n in [0,5,10,15]" :key="n" x="51" :y="328-5.6*n" text-anchor="end" class="small">{{n}}</text>
+          <path :d="profilePath(c, 'total', true)" class="ion curve" data-profile="cumulative"/>
+          <path :d="profilePath(c, 'tail', true)" class="bse dashed"/>
+          <text x="55" y="343" class="small">−128</text><text x="181" y="343" class="small">0</text><text x="292" y="343" class="small">128</text>
+          <text x="158" y="370" class="small">离束轴距离 (nm)</text>
+          <rect x="57" y="379" width="256" height="9" rx="4" class="cavity"/>
+          <rect x="57" y="379" :width="256*c.pa*c.t/1000" height="9" rx="4" class="dose-meter"/>
+          <text x="57" y="410" class="small">总电荷 {{(c.pa*c.t/1000).toFixed(2)}} nC</text>
         </svg>
       </div>
       <figcaption>
-        橙线为总分布，蓝紫虚线为宽尾。纵轴共用同一尺度。两档使用不同的假设束宽和尾部份额；曲线积分等于设定电流，条长编码总电荷。
+        橙线为总分布，虚线为宽尾。上图沿另一横向坐标积分，得到电流线密度 i(x)。定点曝光 t 秒，下图为 t·i(x)。两图都截取 ±128 nm；在整个横轴上积分分别得到 I 和 It。同电荷时两档下图的全域面积相等，峰高和尾部不同。
       </figcaption>
     </template>
     <template v-else>
@@ -218,7 +215,7 @@ const lensModes = [
           <path
             v-if="i === 2"
             d="M140 215l92-57"
-            class="ion dashed"
+            class="xray-ray"
             :marker-end="'url(#' + direction + '-lens' + i + ')'"
           />
           <text :x="i === 1 ? 178 : 197" :y="i === 1 ? 82 : 135" class="small">
@@ -228,7 +225,7 @@ const lensModes = [
         </svg>
       </div>
       <figcaption>
-        蓝色虚线表示物镜边缘场的示意范围。青绿为 SE，蓝紫为 BSE，橙色虚线为 X
+        蓝色虚线表示物镜边缘场的示意范围。青绿为 SE，蓝紫为 BSE，金色点划线为 X
         射线。三个视图使用相同的物镜与样品空间参照。
       </figcaption>
     </template>

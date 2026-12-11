@@ -264,3 +264,18 @@
 .scientific-svg .tem-nozzle { fill:var(--fib-ink); stroke:var(--fib-paper); stroke-width:.75; }
 .scientific-svg .tem-weld { fill:color-mix(in srgb,var(--fib-damage) 74%,var(--fib-cap)); stroke:var(--fib-ion); stroke-width:.8; }
 .scientific-svg .needle-highlight { fill:none; stroke:var(--fib-paper); stroke-width:1.1; stroke-linecap:round; opacity:.7; }
+
+.scientific-svg .escape-band {fill:var(--fib-se);opacity:.36}
+.scientific-svg .xray-volume {fill:color-mix(in srgb,var(--fib-cap) 32%,transparent);stroke:var(--fib-ion);stroke-dasharray:2 3}
+.scientific-svg .xray-ray {fill:none;stroke:#947018;stroke-dasharray:7 3 1 3}
+.scientific-svg .optical-ray {fill:none;stroke:var(--fib-ink);stroke-dasharray:1 3}
+.scientific-svg .custom-ray {fill:none;stroke:var(--fib-ink);stroke-dasharray:5 4}
+.dark .scientific-svg .xray-ray {stroke:#dac078}
+.signal-key,.signal-key span {display:flex;align-items:center;gap:.35rem}
+.signal-key {flex-wrap:wrap;gap:.35rem .9rem;padding:.5rem 1rem;font-size:.85rem}
+.signal-key .signal-swatch{width:24px;height:10px;border:0;background:none}
+.signal-swatch path{fill:none;stroke-width:2}
+.signal-swatch .se{stroke:var(--fib-se)}.signal-swatch .bse{stroke:var(--fib-bse)}
+.signal-swatch .ion{stroke:var(--fib-ion)}.signal-swatch .xray-ray{stroke:#947018;stroke-dasharray:7 3 1 3}
+.dark .signal-swatch .xray-ray{stroke:#dac078}.signal-swatch .optical-ray{stroke:var(--fib-ink);stroke-dasharray:1 3}
+.probe-lab {padding:1rem}.optic-grid {padding:.7rem}
