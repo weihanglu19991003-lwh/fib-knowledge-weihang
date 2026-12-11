@@ -2,6 +2,8 @@
 
 ## 工作距离和 Z 关联 {#working-distance}
 
+倾转后的像移可以用来寻找共心高度。在同一倾转剖面，初始 ROI 仅沿高度偏离转轴 $h$，倾转 $\theta$ 后有横向位移 $|h\sin\theta|$。例如高差 10 µm、倾转 30°，理想侧移 5 µm。WD 控制成像几何，ROI 距倾轴的高度决定这种侧移。[几何推导](../references.md#m1)
+
 **WD（Working distance）** 是聚焦的物面到电子柱参考位置之间的工作距离。**Stage Z** 是台坐标读数，受夹具、装样高度和参考零点影响。移动样品与改变电子柱焦距可以分别改变图像清晰度和读数，因此不可把 Stage Z 当成实测 WD。**Link Z to FWD** 关联已聚焦表面和软件的工作距离参考，具体执行步骤及坐标语义依据仪器版本。西湖 SOP 的速查表把 Link to FWD 和确认共心分别记为不同步骤。[西湖 UX，§6–7 与附表](../references.md#westlake-ux)
 
 ## 共心、同位点与 52° {#coincidence}

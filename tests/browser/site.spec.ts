@@ -51,7 +51,7 @@ test('learning route, navigation, local search and tools compatibility', async (
     .click()
   await expect(page.locator('h1')).toHaveText('成像与探测器')
   await expect(
-    page.getByText('先决定要看什么，再选收集信号。', { exact: true }),
+    page.getByText('探测器所在的位置决定它接收哪些方向、能量和种类的信号。', { exact: true }),
   ).toBeVisible()
   await expect(page.locator('[data-lab]')).toHaveCount(3)
   await page.getByRole('button', { name: '搜索知识库' }).click()

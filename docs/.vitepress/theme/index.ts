@@ -1,3 +1,7 @@
+import EnergyCompetition from "./components/EnergyCompetition.vue"
+import EnergyBand from "./components/EnergyBand.vue"
+import OpticsPlate from "./components/OpticsPlate.vue"
+import ProbeLab from "./components/ProbeLab.vue"
 import MillingMechanism from './components/MillingMechanism.vue'
 import BeamMechanism from './components/BeamMechanism.vue'
 import DetectorMechanism from './components/DetectorMechanism.vue'
@@ -31,6 +35,10 @@ export default {
   enhanceApp({ app }) {
     app.provide(operationKey, createOperation())
     for (const [name, component] of Object.entries({
+      EnergyCompetition,
+      EnergyBand,
+      OpticsPlate,
+      ProbeLab,
       DetectorExplorer,
       DetectorMechanism,
       BeamMechanism,

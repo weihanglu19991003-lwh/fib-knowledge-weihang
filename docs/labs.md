@@ -11,6 +11,7 @@ title: 科研加工工具
 
 | 科研任务 | 直接打开 |
 | --- | --- |
+| 找到电子束的最优会聚半角 | [四项探针模型与直径曲线](./modules/03-optics.md#probe-model) |
 | 从物理几何设计试样路径 | [微柱、狗骨和杯形 PTP](./operations/mechanics.md) |
 | 预览驻留、阅读或回读加工文件 | [Bitmap 与 Stream File](./operations/programming.md) |
 | 估算材料去除量、Z Size 和时间 | [材料与去除效率](./operations/milling.md#z-size) |
