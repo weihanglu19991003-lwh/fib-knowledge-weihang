@@ -109,3 +109,17 @@ mjx-container { overflow-x: auto; overflow-y: hidden; max-width: 100%; }
 @media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto!important; } }
 
 .scientific-svg .ion-cloud { fill: color-mix(in srgb,var(--fib-ion) 15%,transparent); stroke: var(--fib-ion); stroke-width: 1; }
+
+.vp-doc :is(h1,h2,h3) {text-wrap:balance}
+.vp-doc .header-anchor {scroll-margin-top: 88px}
+.vp-doc :is(a,button,summary,select,input):focus-visible {outline:2px solid var(--vp-c-brand-1);outline-offset:3px}
+.vp-doc > div > table {font-variant-numeric:tabular-nums}
+.vp-doc > div > table th {color:var(--vp-c-brand-1);background:var(--fib-paper);text-align:left}
+.vp-doc > div > table td {vertical-align:top;line-height:1.75}
+@media (max-width:580px) {
+  .vp-doc h1{font-size:1.62rem}
+  .vp-doc h2{font-size:1.32rem}
+  .vp-doc > div > table :is(th,td) {padding:.48rem .55rem}
+  .vp-doc :is(.op-box,.lab-presets) button{min-height:40px}
+  .vp-doc :is(.op-box,.op-inputs,.lab-controls) :is(select,input[type=number]){min-height:40px;font-size:16px}
+}

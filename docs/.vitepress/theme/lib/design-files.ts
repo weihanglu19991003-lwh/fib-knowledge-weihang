@@ -22,6 +22,25 @@ function cell(i: number, j: number, p: Plan, m: Mapping) {
       return [i, j]
   }
 }
+export function bitmapTiming(p: Plan) {
+  if (p.unmapped)
+    throw Error(
+      '有 ' +
+        p.unmapped +
+        ' 次访问在一个步长内没有可用像素。请减小 Pitch，或选择坐标文件。',
+    )
+  let maxNs = 0
+  for (const [i, us] of p.dose.entries()) {
+    if (!us) continue
+    if (!p.mask[i]) throw Error('开束像素中心超出本阶段掩膜')
+    if (us < 0.1)
+      throw Error(
+        '像素累计驻留低于 100 ns，Bitmap 无法表达。可改用 CSV 保存原值。',
+      )
+    maxNs = Math.max(maxNs, us * 1000)
+  }
+  return maxNs
+}
 function bitmapData(p: Plan, m: Mapping) {
   const swap = m.rotation % 180 !== 0,
     w = swap ? p.ny : p.nx,
@@ -38,8 +57,7 @@ function bitmapData(p: Plan, m: Mapping) {
   v.setUint16(26, 1, true)
   v.setUint16(28, 24, true)
   v.setUint32(34, stride * h, true)
-  let maxNs = 100
-  for (const t of p.dose) maxNs = Math.max(maxNs, t * 1000)
+  const maxNs = bitmapTiming(p)
   for (let j = 0; j < p.ny; j++)
     for (let i = 0; i < p.nx; i++) {
       const t = p.dose[j * p.nx + i] * 1000
@@ -97,7 +115,22 @@ function dac(p: Point, plan: Plan, m: Mapping) {
   return [Math.round(32767 + dx * scale), Math.round(28287 + dy * scale)]
 }
 function ticks(p: Point, m: Mapping) {
-  return p.gate ? Math.max(1, Math.round((p.us * 1000) / m.tick)) : 1
+  if (!p.gate) return 1
+  if (p.us * 1000 < m.tick)
+    throw Error(
+      '单点驻留低于一个 ' +
+        m.tick +
+        ' ns 时钟周期，改选时钟或用 CSV 保留原值。',
+    )
+  const count = Math.round((p.us * 1000) / m.tick)
+  if (count * m.tick > 25000000) throw Error('单点驻留超出教学时钟范围')
+  return count
+}
+export function streamDuration(p: Plan, m: Mapping) {
+  return p.points.reduce(
+    (us, point) => (point.gate ? us + (ticks(point, m) * m.tick) / 1000 : us),
+    0,
+  )
 }
 const meta = (p: Plan, m: Mapping) => ({
   version: 1,
@@ -183,7 +216,7 @@ export function verifyFile(
     open = p.open,
     count = p.points.length
   if (kind === 'bmp') {
-    const maxNs = bitmapData(p, m).maxNs,
+    const maxNs = bitmapTiming(p),
       r = readRgb(
         bytes.buffer.slice(
           bytes.byteOffset,
@@ -201,6 +234,8 @@ export function verifyFile(
         const [i, j] = cell(x, y, p, m),
           a = p.dose[y * p.nx + x],
           b = r.dose[j * r.width + i]
+        if (b > 0 && !p.mask[y * p.nx + x])
+          throw Error('回读像素超出本阶段掩膜')
         const quantized =
           a === 0
             ? 0

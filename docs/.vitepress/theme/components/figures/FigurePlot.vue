@@ -30,12 +30,12 @@ const lines = computed(() => props.curves.map(curve => ({
     <g v-for="part in ticks" :key="part">
       <path :d="`M57 ${py(part*ymax)}H337`" class="grid-line"/>
       <text x="51" :y="py(part*ymax)+4" text-anchor="end" class="tick">{{ format(part*ymax) }}</text>
-      <text :x="px(xmin+part*(xmax-xmin))" y="190" text-anchor="middle" class="tick">{{ format(xmin+part*(xmax-xmin)) }}</text>
+      <text :x="px(xmin+part*(xmax-xmin))" y="196" text-anchor="middle" class="tick">{{ format(xmin+part*(xmax-xmin)) }}</text>
     </g>
     <path d="M57 50V174H337" class="instrument"/>
     <path v-if="threshold !== undefined" :d="`M57 ${py(threshold)}H337`" class="guide-line" />
     <path v-for="line in lines" :key="line.label" :d="line.path" :class="line.ink" :data-curve="line.label" class="curve"/>
-    <text x="197" y="212" text-anchor="middle">{{ xlabel }}</text>
+    <text x="197" y="215" text-anchor="middle">{{ xlabel }}</text>
     <g v-for="(line,index) in lines" :key="line.label" :transform="`translate(${20 + 168*(index%2)},${232 + 19*Math.floor(index/2)})`">
       <path d="M0 0H23" :class="line.ink" class="curve"/>
       <text x="29" y="4" class="small">{{ line.label }}</text>

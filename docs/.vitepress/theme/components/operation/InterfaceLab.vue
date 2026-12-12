@@ -14,18 +14,15 @@ const fields: Field[] = [
   ['py', '点距 Y (nm)', 0.1, 1000],
   ['thick', '原始厚度 (µm)', 0.1, 1000],
 ]
-const {
-  linked,
-  toggle,
-  values: v,
-  error,
-  set,
-} = useInputs(fields, [0.2, 0.1, 1, 0.5, 10, 100, 10, 10, 4], {
-  pa: 'current',
-  ka: 'k',
-  area: 'area',
-  z: 'targetDepth',
-})
+// A paired calculation cannot reuse a single material's K or milling depth.
+const example = [0.2, 0.1, 1, 0.5, 10, 100, 10, 10, 4]
+const { values: v, error, set } = useInputs(fields, example)
+function reset() {
+  fields.forEach(([key], i) => set(key, example[i]))
+  grow.value = 1
+  layered.value = false
+  pair.value = 'SiC–AlN'
+}
 const layered = ref(false),
   pair = ref('SiC–AlN')
 const runs = computed(() =>
@@ -36,36 +33,37 @@ const runs = computed(() =>
       ),
 )
 const grow = ref(1)
-const depthY = (h: number) =>
-  78 + (58 * h * grow.value) / Math.max(v.z, ...runs.value.map((r) => r.hB))
+const depthY = (h: number) => 78 + ((baseY - 78) * h * grow.value) / v.thick
 type Point = [x: number, y: number]
 const rear = ([x, y]: Point): Point => [x + 17, y - 12]
 const polygon = (...points: Point[]) => 'M' + points.join('L') + 'Z'
 const baseY = 160
 const firstX = 26
 const lastX = 317
-const blocks = computed(() => runs.value.map((r) => {
-  const seam = firstX + (lastX - firstX) * v.fraction
-  const elevations = [depthY(r.hA), depthY(r.hB)]
-  const sides = [firstX, seam, lastX]
-  const phases = elevations.map((height, i) => {
-    const a: Point = [sides[i], height]
-    const b: Point = [sides[i + 1], height]
-    const base: Point = [b[0], baseY]
+const blocks = computed(() =>
+  runs.value.map((r) => {
+    const seam = firstX + (lastX - firstX) * v.fraction
+    const elevations = [depthY(r.hA), depthY(r.hB)]
+    const sides = [firstX, seam, lastX]
+    const phases = elevations.map((height, i) => {
+      const a: Point = [sides[i], height]
+      const b: Point = [sides[i + 1], height]
+      const base: Point = [b[0], baseY]
+      return {
+        front: polygon(a, b, base, [a[0], baseY]),
+        top: polygon(a, b, rear(b), rear(a)),
+        end: polygon(b, rear(b), rear(base), base),
+      }
+    })
+    const [a, b] = elevations
+    const upper: Point = [seam, a]
+    const lower: Point = [seam, b]
     return {
-      front: polygon(a, b, base, [a[0], baseY]),
-      top: polygon(a, b, rear(b), rear(a)),
-      end: polygon(b, rear(b), rear(base), base),
+      phases,
+      exposedStep: a < b ? polygon(upper, rear(upper), rear(lower), lower) : '',
     }
-  })
-  const [a, b] = elevations
-  const upper: Point = [seam, a]
-  const lower: Point = [seam, b]
-  return {
-    phases,
-    exposedStep: a < b ? polygon(upper, rear(upper), rear(lower), lower) : '',
-  }
-}))
+  }),
+)
 </script>
 <template>
   <section class="op-box">
@@ -92,16 +90,25 @@ const blocks = computed(() => runs.value.map((r) => {
         max="1"
         v-model.number="grow"
     /></label>
-    <button type="button" :aria-pressed="linked" @click="toggle">
-      {{ linked ? '共享操作参数 · 解除联动' : '独立算例 · 恢复联动' }}
-    </button>
+    <button type="button" @click="reset">恢复两相教学算例</button>
     <Inputs :fields="fields" :values="v" @change="set" />
     <p v-if="error">{{ error }}</p>
     <p v-else-if="layered">
       沿深度先遇到上层，再进入下层。每层须独立估计厚度并识别终点；二维路径不能自行识别埋藏界面。对已知层厚使用
       Σ Ahᵢ/(IKᵢ) 分段求时间。
     </p>
+    <p
+      v-else-if="runs.some((r) => Math.max(r.hA, r.hB) >= v.thick)"
+      role="status"
+    >
+      至少一相在设定终点会被去穿。请减小目标深度或核对原始厚度，再比较两种截面。
+    </p>
     <template v-else>
+      <p class="op-note">
+        A 为 {{ pair.split('–')[0] }}，B 为
+        {{ pair.split('–')[1] }}。切换名称保留假设
+        K，比较实际样品时请分别输入两相的标定值。
+      </p>
       <svg
         v-for="(r, i) in runs"
         :key="i"
@@ -115,13 +122,21 @@ const blocks = computed(() => runs.value.map((r) => {
         </text>
         <path d="M26 78H317l17-12" class="guide-line" />
         <path :d="blocks[i].phases[1].end" class="interface-b interface-side" />
-        <g v-for="(phase, j) in blocks[i].phases" :key="j" :class="j ? 'interface-b' : 'interface-a'">
+        <g
+          v-for="(phase, j) in blocks[i].phases"
+          :key="j"
+          :class="j ? 'interface-b' : 'interface-a'"
+        >
           <path :d="phase.front" class="interface-front" />
           <path :d="phase.top" class="interface-top" />
         </g>
-        <path v-if="blocks[i].exposedStep" :d="blocks[i].exposedStep" class="interface-a interface-side" />
+        <path
+          v-if="blocks[i].exposedStep"
+          :d="blocks[i].exposedStep"
+          class="interface-a interface-side"
+        />
         <text x="25" y="48" class="small">
-          A {{ f(r.qA) }} · B {{ f(r.qB) }} nC/µm²
+          A {{ f(r.qA * grow) }} · B {{ f(r.qB * grow) }} nC/µm²
         </text>
         <text x="25" y="183" class="small">
           界面台阶 {{ f((r.hA - r.hB) * grow) }} µm　当前开束
@@ -129,7 +144,7 @@ const blocks = computed(() => runs.value.map((r) => {
         </text>
       </svg>
       <p>
-        补偿后每点累计驻留 A / B 为
+        达到补偿终点，每点累计驻留 A / B 为
         {{ f((runs[1].qA * v.px * v.py * 1000) / v.pa) }} /
         {{ f((runs[1].qB * v.px * v.py * 1000) / v.pa) }}
         µs。相同轴力和宽度下，达到设定终点时，未补偿 B 区相对 A

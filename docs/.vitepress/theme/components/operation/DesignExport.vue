@@ -1,8 +1,10 @@
 <script setup lang="ts">
-import { computed, onMounted, ref, watchEffect } from 'vue'
+import { computed, onMounted, ref, watch, watchEffect } from 'vue'
 import { makeDesign, type Design, type Kind } from '../../lib/design'
 import {
   designFile,
+  bitmapTiming,
+  streamDuration,
   verifyFile,
   readRgb,
   type ExportKind,
@@ -66,17 +68,59 @@ const result = computed(() => {
 const maxUs = computed(
   () => result.value.plan?.dose.reduce((a, b) => Math.max(a, b), 0) || 0,
 )
+const bitmap = computed(() => {
+  const plan = result.value.plan
+  if (!plan || (format.value !== 'bmp' && mode.value !== 'Bitmap 映射'))
+    return null
+  try {
+    const maxNs = bitmapTiming(plan)
+    const data = readRgb(designFile('bmp', plan, mapping.value).buffer, maxNs)
+    return { data, maxNs }
+  } catch (e) {
+    return { error: (e as Error).message }
+  }
+})
+const timing = computed(() => {
+  const plan = result.value.plan
+  if (!plan) return null
+  try {
+    if (format.value === 'bmp' && bitmap.value?.error)
+      return { error: bitmap.value.error }
+    if (format.value !== 'str' && format.value !== 'bmp') return null
+    const us =
+      format.value === 'str'
+        ? streamDuration(plan, mapping.value)
+        : bitmap.value!.data!.us
+    return {
+      us,
+      charge: us * plan.d.pa * 1e-9,
+      percent: 100 * (us / plan.us - 1),
+    }
+  } catch (e) {
+    return { error: (e as Error).message }
+  }
+})
+const revision = ref(0)
+watch(
+  [() => result.value.plan, format, () => ({ ...mapping.value })],
+  () => {
+    revision.value++
+    notice.value = ''
+  },
+  { flush: 'sync' },
+)
 watchEffect(() => {
   const p = result.value.plan,
     c = canvas.value
   if (!c || !p) return
   const ctx = c.getContext('2d')
   if (!ctx) return
-  const m = mapping.value,
-    bitmap = mode.value === 'Bitmap 映射'
-  const r = bitmap
-    ? readRgb(designFile('bmp', p, m).buffer, Math.max(100, maxUs.value * 1000))
-    : null
+  const mapped = mode.value === 'Bitmap 映射'
+  const r = mapped ? bitmap.value?.data : null
+  if ((mapped && !r) || (!mapped && mode.value === '累计剂量' && p.unmapped)) {
+    ctx.clearRect(0, 0, c.width, c.height)
+    return
+  }
   const w = r?.width ?? p.nx,
     h = r?.height ?? p.ny
   const scale = Math.min(630 / w, 280 / h),
@@ -119,7 +163,7 @@ watchEffect(() => {
     ctx.imageSmoothingEnabled = false
     ctx.drawImage(temp, sx, sy, w * scale, h * scale)
   }
-  if (!bitmap) {
+  if (!mapped) {
     ctx.save()
     ctx.translate(
       sx - (p.xmin * scale) / p.step,
@@ -157,6 +201,9 @@ function save() {
         props.kind +
         '-' +
         props.phase +
+        (format.value === 'bmp'
+          ? '-max' + bitmapTiming(p) + 'ns-' + p.d.pa + 'pA'
+          : '') +
         '.' +
         (format.value === 'mask' ? 'mask.svg' : format.value),
       bytes,
@@ -170,11 +217,13 @@ async function inspect(e: Event) {
   const input = e.target as HTMLInputElement,
     file = input.files?.[0]
   if (!file) return
+  const version = revision.value
   try {
     if (file.size > 30e6) throw Error('检查文件限 30 MB')
-    report(format.value, new Uint8Array(await file.arrayBuffer()))
+    const bytes = new Uint8Array(await file.arrayBuffer())
+    if (version === revision.value) report(format.value, bytes)
   } catch (e) {
-    notice.value = String(e)
+    if (version === revision.value) notice.value = String(e)
   }
   input.value = ''
 }
@@ -224,7 +273,17 @@ async function inspect(e: Event) {
           {{ s }}
         </button>
       </div>
+      <p v-if="mode === 'Bitmap 映射' && bitmap?.error" class="op-error">
+        {{ bitmap.error }}
+      </p>
+      <p
+        v-else-if="mode === '累计剂量' && result.plan.unmapped"
+        class="op-error"
+      >
+        当前步长无法完整映射。请查看访问顺序或减小 Pitch。
+      </p>
       <canvas
+        v-else
         ref="canvas"
         width="670"
         height="320"
@@ -233,10 +292,9 @@ async function inspect(e: Event) {
         style="width: 100%; background: var(--fib-paper)"
       ></canvas>
       <p class="op-note">
-        设计视图 X 向右、Y 向下。浅色线为保留轮廓，色图从零至
-        {{
-          f((maxUs * pa * 1e-9) / result.plan.step ** 2)
-        }}
+        设计坐标 X 向右、Y
+        向下。浅线标出保留轮廓。累计剂量按掩膜内像素统计，色标为 0 至
+        {{ f((maxUs * pa * 1e-9) / result.plan.step ** 2) }}
         nC/µm²。访问顺序由青到橙，最多显示 4500 个位置；导出包含完整序列。Bitmap
         视图按映射后像素累计驻留着色。
       </p>
@@ -262,13 +320,29 @@ async function inspect(e: Event) {
         </div>
       </dl>
       <p>
-        中心检查 {{ result.plan.edge > 0 ? '通过' : '未通过' }}；按当前假设，{{
+        原始轨迹中心检查
+        {{ result.plan.edge > 0 ? '通过' : '未通过' }}；按当前假设，{{
           beam / 2 > result.plan.edge * 1000
             ? '主束斑可跨界'
             : tail > result.plan.edge * 1000
               ? '束尾可跨界'
               : '检查半径未触及边界'
         }}。实际束尾仍须标定。导出掩膜按物理像素中心判断是否属于本阶段可去除区；实际访问与驻留见剂量图。
+      </p>
+      <p v-if="kind === 'pillar' && style !== 'raster'" class="op-note">
+        圆形轨迹映射至本阶段掩膜内最近的像素中心，限一个步长。
+        <template v-if="!result.plan.unmapped">
+          {{ result.plan.reassigned }} 次访问避开了掩膜外像素，最大位移
+          {{ f(result.plan.maxShift * 1000) }} nm。 像素中心到保留区最小间距
+          {{ f(result.plan.pixelEdge * 1000) }} nm。
+          {{
+            beam / 2 >= result.plan.pixelEdge * 1000
+              ? '主束斑可能跨界。'
+              : tail >= result.plan.pixelEdge * 1000
+                ? '束尾可能跨界。'
+                : ''
+          }}
+        </template>
       </p>
       <div class="op-inputs">
         <label
@@ -299,7 +373,18 @@ async function inspect(e: Event) {
         合并同像素访问，不能保留任意点序；CSV / Stream 保留顺序。DAC
         原点、比例和方向仅供离线教学。
       </p>
-      <button @click="save">校验并导出文件</button
+      <p v-if="timing?.error" class="op-error">{{ timing.error }}</p>
+      <p v-else-if="timing?.us !== undefined" class="file-estimate">
+        <strong
+          >量化后 {{ f(timing.us) }} µs · {{ f(timing.charge!) }} nC</strong
+        >
+        <br />原始 {{ f(result.plan.us) }} µs，电荷偏差
+        {{ f(Math.abs(timing.percent!) < 1e-8 ? 0 : timing.percent!) }}%。
+        <template v-if="format === 'bmp'"
+          >回读时请填写图形最大驻留 {{ bitmap?.maxNs }} ns。</template
+        >
+      </p>
+      <button @click="save" :disabled="!!timing?.error">校验并导出文件</button
       ><label>回读并与当前设计比较<input type="file" @change="inspect" /></label
     ></template>
     <p role="status">{{ notice }}</p>

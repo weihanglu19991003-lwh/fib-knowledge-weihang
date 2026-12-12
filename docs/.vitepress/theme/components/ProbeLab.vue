@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { computed, reactive, useId } from 'vue'
+import FigureDetail from './figures/FigureDetail.vue'
+import { computed, reactive, ref, useId } from 'vue'
 import {
   teachingProbe,
   optimumMRad,
@@ -7,6 +8,16 @@ import {
   type ProbeInputs,
 } from '../lib/probe'
 const inputs = reactive({ ...teachingProbe })
+const reduced = ref(false)
+const model = computed(() => ({
+  ...inputs,
+  brightness: reduced.value
+    ? (inputs.brightness * inputs.voltageKV) / 5
+    : inputs.brightness,
+}))
+function preset(voltageKV: number, currentPA: number) {
+  Object.assign(inputs, teachingProbe, { voltageKV, currentPA })
+}
 const fields: [keyof ProbeInputs, string, number, number][] = [
   ['currentPA', '探针电流 I (pA)', 0.1, 10000],
   ['voltageKV', '柱电压 V (kV)', 0.1, 30],
@@ -30,13 +41,13 @@ const chart = computed(() => {
     )
   )
     return null
-  const best = optimumMRad(inputs)
-  const minimum = probeTerms(inputs, best).total
+  const best = optimumMRad(model.value)
+  const minimum = probeTerms(model.value, best).total
   const left = Math.min(1, best / 3),
     right = Math.max(40, best * 3)
   const samples = Array.from({ length: 161 }, (_, i) => {
     const angle = left * (right / left) ** (i / 160)
-    return { angle, ...probeTerms(inputs, angle) }
+    return { angle, ...probeTerms(model.value, angle) }
   })
   // Clip very small contributions to keep the useful range of the graph legible.
   const ymin = Math.floor(Math.log10(minimum)) - 1
@@ -59,8 +70,8 @@ const chart = computed(() => {
     (v) => v >= left && v <= right,
   )
   const sourceAt = (currentPA: number, brightness: number, angle: number) =>
-    probeTerms({ ...inputs, currentPA, brightness }, angle).source
-  const { currentPA, brightness } = inputs
+    probeTerms({ ...model.value, currentPA, brightness }, angle).source
+  const { currentPA, brightness } = model.value
   const sourceCases = [
     { name: '当前电流和亮度', size: sourceAt(currentPA, brightness, 10) },
     { name: '电流 × 4', size: sourceAt(currentPA * 4, brightness, 10) },
@@ -86,9 +97,31 @@ const clip = useId()
     <p>
       小角度受源像与衍射限制，大角度受像差限制。改变一项输入，观察最低点怎样移动。
     </p>
+    <div class="lab-presets">
+      <span>载入教学对照</span>
+      <button
+        v-for="[voltage, current] in [
+          [5, 20],
+          [5, 80],
+          [15, 20],
+        ]"
+        :key="voltage + '-' + current"
+        @click="preset(voltage, current)"
+      >
+        {{ voltage }} kV · {{ current }} pA
+      </button>
+    </div>
+    <div class="lab-presets" role="group" aria-label="亮度条件">
+      <button :aria-pressed="!reduced" @click="reduced = false">
+        固定普通亮度 B
+      </button>
+      <button :aria-pressed="reduced" @click="reduced = true">
+        固定约化亮度 Bᵣ
+      </button>
+    </div>
     <div class="op-inputs">
       <label v-for="[key, label, min, max] in fields" :key="key"
-        >{{ label
+        >{{ (key === 'brightness' && reduced ? '5 kV 参考' : '') + label
         }}<input
           v-model.number="inputs[key]"
           type="number"
@@ -98,57 +131,65 @@ const clip = useId()
       /></label>
     </div>
     <template v-if="chart">
+      <p class="op-note">
+        当前 B = {{ model.brightness.toExponential(2) }} A m⁻² sr⁻¹。固定 10
+        mrad 时，源像直径 {{ chart.sourceCases[0].size.toPrecision(3) }} nm。与
+        20 pA 相比，若驻留、产额和收集效率相同，计数受限的信噪比为
+        {{ Math.sqrt(inputs.currentPA / 20).toPrecision(3) }} 倍。
+      </p>
       <p aria-live="polite">
         <strong>最优半角 {{ chart.best.toFixed(2) }} mrad</strong> · 总探针
         {{ chart.minimum.toFixed(2) }} nm
       </p>
-      <svg
-        class="scientific-svg"
-        viewBox="0 0 468 261"
-        role="img"
-        aria-label="双对数坐标的四项贡献与总直径，圆点标记解析最小值"
-      >
-        <defs>
-          <clipPath :id="clip">
-            <rect x="55" y="35" width="392" height="171" />
-          </clipPath>
-        </defs>
-        <text x="67" y="23">有效直径 (nm)</text>
-        <g v-for="v in chart.yticks" :key="v">
-          <path :d="'M56 ' + chart.y(v) + 'h389'" class="grid-line" />
-          <text x="49" :y="chart.y(v) + 4" text-anchor="end" class="small">
-            {{ v >= 0.001 && v <= 10000 ? v : v.toExponential(0) }}
-          </text>
-        </g>
-        <g v-for="v in chart.xticks" :key="v">
-          <path :d="'M' + chart.x(v) + ' 204v4'" class="dimension" />
-          <text :x="chart.x(v)" y="223" text-anchor="middle" class="small">
-            {{ v }}
-          </text>
-        </g>
-        <path d="M56 37v167h389" class="dimension" />
-        <g :clip-path="'url(#' + clip + ')'">
-          <path
-            v-for="(s, i) in series"
-            :key="s.key"
-            :d="chart.paths[i]"
-            :data-contribution="s.key"
-            fill="none"
-            :stroke="s.color"
-            :stroke-dasharray="s.dash"
-            :stroke-width="s.key === 'total' ? 2.6 : 1.6"
+      <FigureDetail :width="480">
+        <svg
+          class="scientific-svg"
+          viewBox="0 0 468 261"
+          role="img"
+          aria-label="双对数坐标的四项贡献与总直径，圆点标记解析最小值"
+        >
+          <defs>
+            <clipPath :id="clip">
+              <rect x="55" y="35" width="392" height="171" />
+            </clipPath>
+          </defs>
+          <text x="67" y="23">有效直径 (nm)</text>
+          <g v-for="v in chart.yticks" :key="v">
+            <path :d="'M56 ' + chart.y(v) + 'h389'" class="grid-line" />
+            <text x="49" :y="chart.y(v) + 4" text-anchor="end" class="small">
+              {{ v >= 0.001 && v <= 10000 ? v : v.toExponential(0) }}
+            </text>
+          </g>
+          <g v-for="v in chart.xticks" :key="v">
+            <path :d="'M' + chart.x(v) + ' 204v4'" class="dimension" />
+            <text :x="chart.x(v)" y="223" text-anchor="middle" class="small">
+              {{ v }}
+            </text>
+          </g>
+          <path d="M56 37v167h389" class="dimension" />
+          <g :clip-path="'url(#' + clip + ')'">
+            <path
+              v-for="(s, i) in series"
+              :key="s.key"
+              :d="chart.paths[i]"
+              :data-contribution="s.key"
+              fill="none"
+              :stroke="s.color"
+              :stroke-dasharray="s.dash"
+              :stroke-width="s.key === 'total' ? 2.6 : 1.6"
+            />
+          </g>
+          <circle
+            :cx="chart.x(chart.best)"
+            :cy="chart.y(chart.minimum)"
+            r="4"
+            fill="var(--fib-paper)"
+            stroke="var(--fib-ink)"
+            stroke-width="2"
           />
-        </g>
-        <circle
-          :cx="chart.x(chart.best)"
-          :cy="chart.y(chart.minimum)"
-          r="4"
-          fill="var(--fib-paper)"
-          stroke="var(--fib-ink)"
-          stroke-width="2"
-        />
-        <text x="251" y="253" text-anchor="middle">会聚半角 α (mrad)</text>
-      </svg>
+          <text x="251" y="253" text-anchor="middle">会聚半角 α (mrad)</text>
+        </svg>
+      </FigureDetail>
       <div class="probe-legend">
         <span v-for="s in series" :key="s.key"
           ><svg width="26" height="10" aria-hidden="true">

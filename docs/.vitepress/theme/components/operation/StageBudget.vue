@@ -17,9 +17,9 @@ const t = numeric('thickness'),
 function applyCase() {
   const r = example.value
   if (!r) return
-  for (const k of ['voltage', 'current', 'pattern', 'device'] as const)
-    params.value[k] = r[k] || ''
-  params.value.k = r.k || ''
+  for (const k of ['voltage', 'current', 'pattern', 'device', 'dwell'] as const)
+    if (r[k]) params.value[k] = r[k]!
+  if (r.k) params.value.k = r.k
   if (linked.value) shared.source.value = r.source || '个人阶段案例'
 }
 const budget = computed(() =>
@@ -63,11 +63,17 @@ const total = computed(() =>
       /></label>
     </div>
     <button @click="applyCase">采用此阶段案例</button>
+    <span class="op-note">{{
+      example.dwell
+        ? '同时载入单点驻留 ' + example.dwell + ' µs'
+        : '保留当前单点驻留'
+    }}</span>
     <p>
       参考 · {{ example.source }} · {{ example.voltage }} kV ·
       {{ example.current }} pA · {{ example.pattern }}。<span v-if="total"
-        >当前 {{ params.voltage }} kV / {{ params.current }} pA，本次电荷
-        {{ f(total.charge) }} nC，入射能量 {{ f(total.energy) }} µJ。</span
+        >当前 {{ params.voltage }} kV / {{ params.current }} pA，驻留
+        {{ params.dwell }} µs，本次电荷 {{ f(total.charge) }} nC，入射能量
+        {{ f(total.energy) }} µJ。</span
       >
     </p>
     <div class="op-inputs">

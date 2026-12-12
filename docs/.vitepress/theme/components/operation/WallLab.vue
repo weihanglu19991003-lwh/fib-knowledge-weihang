@@ -27,9 +27,14 @@ const {
   ref: 'referenceAngle',
   mount: 'mount',
 })
-const r = computed(() =>
-  error.value ? null : walls(v.h, v.top, v.bottom, v.a, v.b, v.ref, v.mount),
-)
+const r = computed(() => {
+  if (error.value) return null
+  try {
+    return walls(v.h, v.top, v.bottom, v.a, v.b, v.ref, v.mount)
+  } catch {
+    return null
+  }
+})
 const sections = computed(() => {
   const after = r.value
   if (!after || !after.possible) return []
@@ -71,6 +76,9 @@ const sections = computed(() => {
     </button>
     <Inputs :fields="fields" :values="v" @change="set" />
     <p v-if="error">{{ error }}</p>
+    <p v-else-if="!r" role="status">
+      残余角超出几何模型范围，请检查高度、厚度单位及补偿方向。
+    </p>
     <template v-if="r">
       <svg
         v-if="r.possible"

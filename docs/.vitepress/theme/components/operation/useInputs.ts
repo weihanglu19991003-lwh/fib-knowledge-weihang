@@ -5,6 +5,7 @@ export function useInputs(
   fields: Field[],
   initial: number[],
   binding: Record<string, Param> = {},
+  optional: string[] = [],
 ) {
   const values = reactive<Record<string, number>>(
     Object.fromEntries(fields.map(([key], i) => [key, initial[i]])),
@@ -26,6 +27,7 @@ export function useInputs(
   const error = computed(() => {
     for (const [key, label, min, max, step] of fields) {
       const n = values[key]
+      if (Number.isNaN(n) && optional.includes(key)) continue
       if (
         !Number.isFinite(n) ||
         n < min ||

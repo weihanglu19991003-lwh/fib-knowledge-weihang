@@ -73,6 +73,21 @@ const op = useOperation()
 const selected = ref(0),
   time = op.numeric('segment')
 const step = computed(() => steps[selected.value])
+function calculateStep() {
+  // Finding and deposition never replace milling conditions.
+  if (op.linked.value && (selected.value < 3 || selected.value > 5)) op.toggle()
+  const [name, , , , voltage, current] = step.value
+  const pattern =
+    ['取像', 'Rectangle', 'Rectangle', 'RCS', 'CCS'][selected.value] ?? name
+  Object.assign(op.params.value, {
+    device: 'Helios 5 UX',
+    voltage: String(voltage),
+    current: String(current),
+    pattern,
+  })
+  op.setK('')
+  if (op.linked.value) op.shared.source.value = '西湖 UX SOP §7.3'
+}
 const dose = computed(() =>
   Number.isFinite(time.value) &&
   time.value >= 0 &&
@@ -101,6 +116,10 @@ const dose = computed(() =>
     <p>
       {{ step[3] }}。来源为西湖 UX SOP §6.6 / §7.3 及附表，未给出目标设备实测。
     </p>
+    <button @click="calculateStep">按案例计算本步电荷</button>
+    <p class="op-note">
+      定位及沉积案例在独立算例中计算。挖沟、预减薄与 U 切可联动下方加工参数。
+    </p>
     <button @click="op.toggle">
       {{ op.linked.value ? '共享操作参数 · 解除联动' : '独立算例 · 恢复联动' }}
     </button>
@@ -117,6 +136,10 @@ const dose = computed(() =>
       当前 {{ op.params.value.voltage }} kV / {{ op.params.value.current }} pA
       的电荷 {{ f(dose.charge) }} nC，入射能量 {{ f(dose.energy) }} µJ。
     </p>
-    <MaterialLab v-if="selected >= 3 && selected <= 5" :key="selected" />
+    <MaterialLab
+      v-if="selected >= 3 && selected <= 5"
+      :key="selected"
+      :operation="op"
+    />
   </section>
 </template>

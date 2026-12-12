@@ -27,6 +27,7 @@ const {
   fields,
   [props.ion ? 30 : 5, props.ion ? 41 : 340, 1, 1024, 768, 1, 20, 0.1, 0.27],
   { kv: 'voltage', pa: 'current', us: 'dwell', k: 'k' },
+  ['k'],
 )
 function applyReference() {
   const row = defaults[props.ion ? 'FIB 找样' : 'SEM 教学起点']
@@ -36,12 +37,23 @@ function applyReference() {
     ['us', 'dwell'],
   ] as const)
     set(field, Number(row[key] || 1))
-  if (props.ion && !Number.isFinite(v.k)) operation.params.value.k = '0.27'
+  if (props.ion) operation.setK('')
 }
+const missingK = computed(() => props.ion && Number.isNaN(v.k))
 const r = computed(() =>
   error.value
     ? null
-    : imaging(v.kv, v.pa, v.us, v.nx, v.ny, v.frames, v.hfw, v.eff, v.k ?? 1),
+    : imaging(
+        v.kv,
+        v.pa,
+        v.us,
+        v.nx,
+        v.ny,
+        v.frames,
+        v.hfw,
+        v.eff,
+        missingK.value ? undefined : v.k,
+      ),
 )
 const baseline = ref<ReturnType<typeof imaging> | null>(null)
 </script>
@@ -49,7 +61,7 @@ const baseline = ref<ReturnType<typeof imaging> | null>(null)
   <section class="op-box" aria-label="成像剂量计算">
     <div class="op-title">{{ ion ? '离子成像' : 'SEM 取像' }} · 每帧的代价</div>
     <button type="button" :aria-pressed="linked" @click="toggle">
-      {{ linked ? '共享操作参数 · 解除联动' : '独立算例 · 恢复联动' }}
+      {{ linked ? '同束种参数 · 解除联动' : '独立算例 · 恢复联动' }}
     </button>
     <button @click="applyReference">
       {{ ion ? '载入西湖 UX 转移前取像' : '载入 SEM 5 kV / 340 pA 算例' }}
@@ -67,7 +79,9 @@ const baseline = ref<ReturnType<typeof imaging> | null>(null)
             ['束流功率', f(r.power) + ' µW'],
             ['累计粒子数', f(r.particles)],
             ['散粒噪声极限 SNR', f(r.snr)],
-            ...(ion ? [['理想去除体积', f(r.volume) + ' µm³']] : []),
+            ...(ion
+              ? [['理想去除体积', missingK ? '待标定 K' : f(r.volume) + ' µm³']]
+              : []),
           ]"
           :key="label"
         >

@@ -26,8 +26,7 @@ const result = computed(() => {
 })
 function apply() {
   if (!result.value) return
-  op.params.value.k = String(result.value.k)
-  op.shared.measured.value = true
+  op.setK(String(result.value.k))
 }
 </script>
 <template>

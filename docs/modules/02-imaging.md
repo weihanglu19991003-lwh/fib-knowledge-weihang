@@ -26,6 +26,8 @@
 | SEM Mode | 电子物镜的磁场与系统配置 | 当前要找样、拍高分辨表面，还是做能谱？ |
 | Electron Source Mode | 电子源的工作点与能量展宽 | UX 的 UC 能否在所需电压和电流内工作？ |
 
+**把同一处深槽看两遍。** 先选“找样与标记”，看侧置 ETD 需要怎样的逸出路径。再选“看深槽底”，沿图中高亮的轴向通道追踪信号。如果视场没变、只有朝向 ETD 的一面特别亮，值得换一个收集方向复查遮挡。要判断台阶两侧是否为不同材料，再对照平坦区域的 BSE 和特征谱线。[收集几何与探测器模式](../references.md#manual-m) · [EDS 选压](#eds-voltage)
+
 <DetectorExplorer />
 
 ETD、ICE 和 CCD 的相对方位来自手册 Stage Location Overlay 的示例。ICE 固定在离子柱末端附近，TLD 的收集路径经过电子物镜，ICD 与 MD 属柱内功能区。图中 DBS 的 ABS、CBS 指两种分区方式。可伸缩 BSE 探测在物镜下方，STEM 3+ 则在电子透明薄片下方。EDS 从侧向接收 X 射线，CCD 收集腔内照明的反射光。用本机导航叠层和选件清单确认实机布局；公开 CX/UX 规格书和实验室配备存在差异。[Sequence M，3-18、3-64、3-66、4-21 至 4-36](../references.md#manual-m) · [CX 规格](../references.md#tf-cx) · [UX 规格](../references.md#tf-ux) · [西湖 UX](../references.md#westlake-ux)

@@ -14,4 +14,4 @@
 | TEM 与损伤 | [厂商 TEM 应用资料](../references.md#tf-tem)、[Mayer 图 4](../references.md#mayer)、[Schaffer 楔磨](../references.md#schaffer) |
 | 教学资源及材料 | [官方 Learning Center 与讲座入口](../references.md#tf-learning)、[特殊材料阅读方向](./09-materials.md) |
 
-[进入对应操作流程并使用本页所学](../operations/records.md)
+[按任务选择操作流程](../index.md#按上机流程查阅) · [打开已有个人配方与备份](../operations/records.md)

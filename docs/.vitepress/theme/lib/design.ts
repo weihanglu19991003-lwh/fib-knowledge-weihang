@@ -1,4 +1,11 @@
 import { bridgeGeometry, pillar } from './specimens'
+// Distances normal to the retained outline, in µm. Intervals are open on the inner edge.
+export function phaseBand(phase: string, margin: number) {
+  if (phase === '粗加工') return { lo: margin, hi: Infinity }
+  if (phase === '过渡加工') return { lo: margin * 0.4, hi: margin }
+  if (phase === '精加工') return { lo: 0, hi: margin * 0.4 }
+  throw Error('未知加工阶段')
+}
 export type Kind = 'pillar' | 'dog' | 'ptp'
 export type Design = {
   kind: Kind
@@ -177,16 +184,10 @@ export function makeDesign(d: Design) {
     throw Error('网格超过 40 万像素，请增大物理 Pitch 或缩小尺寸')
   const xmin = (-nx * step) / 2,
     ymin = cy - (ny * step) / 2
+  const { lo: minDistance, hi: maxDistance } = phaseBand(d.phase, v.margin)
   const inside = (x: number, y: number) => {
     const s = distance(x, y)
-    return (
-      s > 0 &&
-      (d.phase === '粗加工'
-        ? s > v.margin
-        : d.phase === '过渡加工'
-          ? s > v.margin * 0.4 && s <= v.margin
-          : s <= v.margin * 0.4)
-    )
+    return s > minDistance && s <= maxDistance
   }
   const visits: Point[] = []
   function point(x: number, y: number, gate: boolean) {
@@ -200,18 +201,8 @@ export function makeDesign(d: Design) {
     })
   }
   if (d.kind === 'pillar' && d.style !== 'raster') {
-    const lo =
-      d.phase === '粗加工'
-        ? r0 + v.margin
-        : d.phase === '过渡加工'
-          ? r0 + v.margin * 0.4
-          : r0
-    const hi =
-      d.phase === '粗加工'
-        ? r1
-        : d.phase === '过渡加工'
-          ? r0 + v.margin
-          : r0 + v.margin * 0.4
+    const lo = r0 + minDistance
+    const hi = Math.min(r1, r0 + maxDistance)
     if (hi - lo < step / 2) throw Error('当前余量带过窄，请减小 Pitch')
     if (d.style === 'rings') {
       for (let r = lo + step / 2; r < hi; r += step) {
@@ -278,6 +269,50 @@ export function makeDesign(d: Design) {
         mask[j * nx + i] = Number(Math.hypot(x, y) <= r1 && inside(x, y))
       }
   }
+  // A circular visit can land in a Cartesian cell whose centre lies across the
+  // boundary. Only project to eligible centres within one pitch of the visit.
+  const radial = d.kind === 'pillar' && d.style !== 'raster'
+  let pixelEdge = Infinity
+  let maxShift = 0
+  let unmapped = 0
+  let reassigned = 0
+  function deposit(p: Point, i: number, j: number) {
+    const idx = j * nx + i
+    if (!radial) {
+      mask[idx] = 1
+      dose[idx] += p.us
+      return
+    }
+    let nearest = -1
+    let best = step + 1e-12
+    for (let y = Math.max(0, j - 1); y <= Math.min(ny - 1, j + 1); y++) {
+      for (let x = Math.max(0, i - 1); x <= Math.min(nx - 1, i + 1); x++) {
+        if (!mask[y * nx + x]) continue
+        const delta = Math.hypot(
+          xmin + (x + 0.5) * step - p.x,
+          ymin + (y + 0.5) * step - p.y,
+        )
+        if (delta < best) {
+          nearest = y * nx + x
+          best = delta
+        }
+      }
+    }
+    if (nearest < 0) {
+      unmapped++
+      return
+    }
+    if (!mask[idx]) reassigned++
+    dose[nearest] += p.us
+    maxShift = Math.max(maxShift, best)
+    pixelEdge = Math.min(
+      pixelEdge,
+      distance(
+        xmin + ((nearest % nx) + 0.5) * step,
+        ymin + (Math.floor(nearest / nx) + 0.5) * step,
+      ),
+    )
+  }
   const points: Point[] = []
   let us = 0,
     edge = Infinity,
@@ -287,10 +322,8 @@ export function makeDesign(d: Design) {
       points.push(p)
       if (!p.gate) continue
       const i = Math.floor((p.x - xmin) / step),
-        j = Math.floor((p.y - ymin) / step),
-        idx = j * nx + i
-      if (d.kind !== 'pillar' || d.style === 'raster') mask[idx] = 1
-      dose[idx] += p.us
+        j = Math.floor((p.y - ymin) / step)
+      deposit(p, i, j)
       us += p.us
       open++
       if (!pass) edge = Math.min(edge, distance(p.x, p.y))
@@ -308,6 +341,10 @@ export function makeDesign(d: Design) {
     us,
     charge: us * d.pa * 1e-9,
     edge,
+    pixelEdge: radial ? pixelEdge : edge,
+    maxShift,
+    unmapped,
+    reassigned,
     mask,
     dose,
   }

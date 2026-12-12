@@ -279,3 +279,18 @@
 .signal-swatch .ion{stroke:var(--fib-ion)}.signal-swatch .xray-ray{stroke:#947018;stroke-dasharray:7 3 1 3}
 .dark .signal-swatch .xray-ray{stroke:#dac078}.signal-swatch .optical-ray{stroke:var(--fib-ink);stroke-dasharray:1 3}
 .probe-lab {padding:1rem}.optic-grid {padding:.7rem}
+
+.task-choices, .task-hint {margin-inline:1rem}
+.task-hint {font-size:.9rem;line-height:1.7;margin-block:.65rem}
+.task-hint button {color:var(--vp-c-brand-1);text-decoration:underline}
+.detector-node:focus-visible {outline:2px solid var(--vp-c-brand-1)}
+.detector-node[aria-disabled=true] {cursor:default!important}
+.op-box button:disabled {opacity:.6;cursor:not-allowed}
+
+.op-box .op-inputs label {display:flex;flex-direction:column;justify-content:flex-end}
+.vp-doc .scientific-svg .tick {font-size:12px}
+@media(max-width:500px) {
+  .vp-doc .op-box input[type=range]{min-height:30px}
+  .vp-doc .explorer-inputs label:has([aria-label="Detector Mode"]){grid-column:1/-1}
+  .vp-doc .op-box button {white-space:normal}
+}
