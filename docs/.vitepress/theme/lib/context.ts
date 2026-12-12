@@ -54,7 +54,6 @@ export const conditionKeys = [
 export function createOperation() {
   const values = reactive({ ...initial })
   const source = ref('教材算例'),
-    started = ref(false),
     measured = ref(false)
   watch(
     () => conditionKeys.map((key) => values[key]),
@@ -89,15 +88,20 @@ export function createOperation() {
     }
     source.value = row.source || '个人参数'
   }
-  return { values, source, apply, started, measured }
+  return { values, source, apply, measured }
 }
 export function useOperation() {
   const shared = inject(operationKey)!
-  const local = reactive({ ...shared.values }),
-    linked = ref(true)
+  const copy = createOperation()
+  const local = copy.values
+  const linked = ref(true)
   const params = computed(() => (linked.value ? shared.values : local))
   function toggle() {
-    if (linked.value) Object.assign(local, shared.values)
+    if (linked.value) {
+      Object.assign(local, shared.values)
+      local.k = shared.values.k
+      copy.measured.value = shared.measured.value
+    }
     linked.value = !linked.value
   }
   function field(key: Param) {
@@ -108,11 +112,18 @@ export function useOperation() {
       },
     })
   }
+  function setK(value: string) {
+    params.value.k = value
+    const active = linked.value ? shared : copy
+    active.measured.value = !!value
+  }
   function numeric(key: Param) {
     return computed({
       get: () => (params.value[key] === '' ? NaN : Number(params.value[key])),
       set: (v: number) => {
-        params.value[key] = Number.isFinite(v) ? String(v) : ''
+        const value = Number.isFinite(v) ? String(v) : ''
+        if (key === 'k') setK(value)
+        else params.value[key] = value
       },
     })
   }
@@ -126,5 +137,5 @@ export function useOperation() {
       updated: new Date().toISOString(),
     }
   }
-  return { shared, linked, params, toggle, field, numeric, snapshot }
+  return { shared, linked, params, toggle, field, numeric, snapshot, setK }
 }

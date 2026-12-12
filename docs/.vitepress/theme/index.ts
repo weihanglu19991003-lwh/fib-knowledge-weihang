@@ -1,3 +1,5 @@
+import ResolutionPlate from './components/ResolutionPlate.vue'
+import StudyStart from './components/StudyStart.vue'
 import EnergyCompetition from "./components/EnergyCompetition.vue"
 import EnergyBand from "./components/EnergyBand.vue"
 import OpticsPlate from "./components/OpticsPlate.vue"
@@ -7,6 +9,7 @@ import BeamMechanism from './components/BeamMechanism.vue'
 import DetectorMechanism from './components/DetectorMechanism.vue'
 import DetectorExplorer from './components/DetectorExplorer.vue'
 import QuickReference from './components/operation/QuickReference.vue'
+import OperationScope from './components/operation/OperationScope.vue'
 import CurrentOperation from './components/operation/CurrentOperation.vue'
 import { createOperation, operationKey } from './lib/context'
 import StageBudget from './components/operation/StageBudget.vue'
@@ -35,6 +38,8 @@ export default {
   enhanceApp({ app }) {
     app.provide(operationKey, createOperation())
     for (const [name, component] of Object.entries({
+      ResolutionPlate,
+      StudyStart,
       EnergyCompetition,
       EnergyBand,
       OpticsPlate,
@@ -46,6 +51,7 @@ export default {
       StageBudget,
       QuickReference,
       CurrentOperation,
+      OperationScope,
       TemSteps,
       FocusLab,
       CrossSectionLab,

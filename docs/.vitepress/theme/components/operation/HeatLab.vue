@@ -19,20 +19,20 @@ const {
   linked,
   toggle,
   values: v,
-  error: inputError,
+  error,
   set,
-} = useInputs(fields, [30, 80, 60, 20, 10, 0.5, 1e6, 10, 0.27], {
-  kv: 'voltage',
-  pa: 'current',
-  on: 'total',
-  interval: 'segment',
-  gap: 'gap',
-  k: 'k',
-})
-const error = computed(() =>
-  Number.isNaN(v.k) && inputError.value.startsWith('有效去除率')
-    ? ''
-    : inputError.value,
+} = useInputs(
+  fields,
+  [30, 80, 60, 20, 10, 0.5, 1e6, 10, 0.27],
+  {
+    kv: 'voltage',
+    pa: 'current',
+    on: 'total',
+    interval: 'segment',
+    gap: 'gap',
+    k: 'k',
+  },
+  ['k'],
 )
 const runs = computed(() =>
   error.value

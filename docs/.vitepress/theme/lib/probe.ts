@@ -84,3 +84,24 @@ export function electronRangeUM(
     (0.0276 * molarMass * energyKeV ** 1.67) / (density * atomicNumber ** 0.89)
   )
 }
+
+/** Two equal narrow lines with Gaussian lateral response. Peak efficiency 10%, dwell 1 µs. */
+export function linePair(gapNM: number, sigmaNM: number, currentPA: number) {
+  if (![gapNM, sigmaNM, currentPA].every((n) => Number.isFinite(n) && n > 0))
+    throw Error('正的间距、宽度和电流')
+  const noise = 1 / Math.sqrt((0.1 * currentPA * 1e-12 * 1e-6) / e)
+  const raw = Array.from({ length: 321 }, (_, i) => {
+    const nm = (i - 160) / 20
+    const gaussian = (x: number) => Math.exp(-0.5 * (x / sigmaNM) ** 2)
+    return { nm, value: gaussian(nm - gapNM / 2) + gaussian(nm + gapNM / 2) }
+  })
+  const peak = Math.max(...raw.map((p) => p.value))
+  return {
+    noise,
+    two: gapNM > 2 * sigmaNM,
+    samples: raw.map(({ nm, value }) => {
+      const mean = value / peak
+      return { nm, mean, deviation: Math.sqrt(mean) * noise }
+    }),
+  }
+}

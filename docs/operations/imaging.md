@@ -10,11 +10,15 @@
 - **想看薄膜表面的一条窄缝。** 用 SE，固定同一条缝、视场和像素数。降低着陆能试拍，每次换档重新调焦、消像散。两边衬度增强且缝仍可分开，就保留这一档。若小缝被抹平，在当前电压对照较小电流，同时给足计数。[电压、电流与空间分辨率](../modules/01-fundamentals.md#voltage-current) · [定量比较孔角和束宽](../modules/03-optics.md#probe-model)
 - **抛光截面上出现亮颗粒。** 先在平坦处换 BSE 看该颗粒与基体的反差，再用 EDS 分别取谱。若只有朝向探测器的一侧亮，先检查坡度造成的对比。[探测器选用](../modules/02-imaging.md#detector-modes) · [EDS 该用多少电压](../modules/02-imaging.md#eds-voltage)
 
+<OperationScope kind="SEM">
+
 <CurrentOperation stage="imaging" />
 
 用 **5 kV、340 pA、1 µs** 可以练习估算单个像素有多少入射电子。想比较找样的两个实用档位，把电流改成 **400 pA**，点“记住这组条件”，再输入 **800 pA**。固定像素、驻留和帧数，观察计数、信噪比和累计面剂量各增加多少。
 
 <ExposureLab />
+
+</OperationScope>
 
 <details><summary>展开电子计数、剂量和信噪比的推导</summary>
 
@@ -25,7 +29,7 @@
 缩小视场会同时改变像素在样品上对应的长度。比较两档电流时，先保持同一视场和像素数，看一条窄缝能否分开。只提高图像的像素数，得到的是更密的采样。探针覆盖范围内已经混合的信号仍会落在一起。[束流光学](../modules/03-optics.md#aperture-lens)
 
 <ScienceLab kind="interaction" figure="O1.1" />
-<QuickReference />
+
 
 ## FIB 成像：用少量离子定位 {#fib}
 
@@ -33,4 +37,8 @@
 
 如果保留相同像素数、驻留和电流，把水平视场减半，一帧的平均面剂量会变为四倍。在下方载入西湖的转移前取像档，再改变视场，就能估算为了看清一个标记付出了多少额外剂量。
 
+<OperationScope kind="FIB">
+
 <ExposureLab ion />
+
+</OperationScope>

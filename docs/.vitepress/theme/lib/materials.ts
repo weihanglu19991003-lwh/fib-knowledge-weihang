@@ -85,7 +85,9 @@ export const referenceMaterials = [
     ['TiN', '0.16'],
     ['BMG', '0.61'],
   ].map(([m, k]) =>
-    reference(m, k, 'NPL 图 21，4 nC/µm²，3 µm 圆坑；图注未给电压'),
+    reference(m, k, 'NPL 图 21，4 nC/µm²，3 µm 圆坑；图注未给电压', {
+      pattern: '圆坑',
+    }),
   ),
 ]
 export function differences(row: Entry, p: Record<Param, string>) {

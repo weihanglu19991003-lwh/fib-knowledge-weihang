@@ -8,14 +8,17 @@
 
 对均匀圆形源像和近轴圆锥，面积 $A=\pi d_0^2/4$，立体角 $\Omega\simeq\pi\alpha^2$。由 $I=B A\Omega$ 得
 
-$$B\simeq\frac{4I}{\pi^2d_0^2\alpha^2},\qquad
-d_0=\frac{2}{\pi\alpha}\sqrt{\frac I B},\qquad B_r\simeq B/V.$$
+$$B\simeq\frac{4I}{\pi^2d_0^2\alpha^2}.$$
 
-$I$ 为探针电流（A），$B$ 为当前能量下的普通亮度（A m⁻² sr⁻¹），$\alpha$ 为样品处会聚**半角**（rad）。$B_r$ 为约化亮度（另除以 V），适于非相对论、近轴且无显著空间电荷损失的保守加速系统。用 $B_r$ 比较不同柱压时，应先换回各能量下的 $B$。下图固定的是输入框中的 $B$。
+$$d_0=\frac{2}{\pi\alpha}\sqrt{\frac I B},\qquad B_r\simeq B/V.$$
 
-$$d_p^2=d_0^2+d_d^2+d_s^2+d_c^2,\qquad
-d_d\simeq\frac{0.61\lambda}{\alpha},\quad
-d_s\simeq0.5 C_s\alpha^3,\quad
+$I$ 为探针电流（A），$B$ 为当前能量下的普通亮度（A m⁻² sr⁻¹），$\alpha$ 为样品处会聚**半角**（rad）。$B_r$ 为约化亮度（另除以 V），适于非相对论、近轴且无显著空间电荷损失的保守加速系统。用 $B_r$ 比较不同柱压时，应先换回各能量下的 $B$。在下图切换亮度条件，可分别考察镜筒能量变化和源像缩小对探针的贡献。
+
+$$d_p^2=d_0^2+d_d^2+d_s^2+d_c^2.$$
+
+$$d_d\simeq\frac{0.61\lambda}{\alpha}.$$
+
+$$d_s\simeq0.5 C_s\alpha^3,\quad
 d_c=C_c\alpha\frac{\Delta E}{E}.$$
 
 采用 JEOL 词条的**等效探针直径近似**。源像为等效圆直径，衍射项用 0.61 约定，像差项用最小弥散斑的特征直径，最后平方相加。这个组合给出统一的工程宽度估计。Airy 第一暗环的全直径约 $1.22\lambda/\alpha$，也不能把其中一项单独替换成 FWHM 后继续相加。$\lambda$、$C_s$（球差系数）、$C_c$（色差系数）与 $d$ 使用同一长度单位；$\Delta E$ 与 $E$ 同用 eV。$E$ 是此均匀柱模型的电子动能；减速物镜存在空间变化的能量与场，预测它需要沿光轴计算轨迹。[JEOL 探针模型及两组示例](../references.md#jeol-probe) · [SEMOS 光学模拟](../references.md#semos)
@@ -25,6 +28,8 @@ d_c=C_c\alpha\frac{\Delta E}{E}.$$
 | 几何源像、衍射 | 两项均按 $1/\alpha$ 减小。更大的接受立体角容许更小源像，较宽波前也降低衍射展宽。 |
 | 球差 | 边缘射线比近轴射线聚焦更强。孔角加倍，球差直径增为八倍。 |
 | 色差 | 同一激励对不同动量的电子聚焦不同。孔角加倍，色差直径加倍。缩小 $\Delta E$ 或提高 $E$ 可降低此项。 |
+
+**换档时先看哪条曲线？** 先在 5 kV 把 20 pA 提到 80 pA。固定半角，几何源像直径增加一倍，衍射和像差项不变。总直径按四项平方和开根号，因此增幅小于一倍。再恢复 20 pA，比较 5 和 15 kV。若保持约化亮度，普通亮度随电压增大，源像也会缩小。回到实际样品，仍需对照[信号的产生与逸出范围](./02-imaging.md#interaction-volume)。
 
 <ProbeLab />
 <OpticsPlate kind="aberrations" />

@@ -27,9 +27,10 @@ export function imaging(
   frames: number,
   hfw: number,
   efficiency: number,
-  k: number,
+  k?: number,
 ) {
-  positive(us, nx, ny, frames, hfw, k)
+  positive(us, nx, ny, frames, hfw)
+  if (k !== undefined) positive(k)
   if (![nx, ny, frames].every(Number.isSafeInteger))
     throw Error('像素和帧数须为整数')
   if (!(efficiency >= 0 && efficiency <= 1))
@@ -45,7 +46,7 @@ export function imaging(
     perPixel,
     dose: total.particles / (area * 1e6),
     snr: Math.sqrt(perPixel * frames * efficiency),
-    volume: total.charge * k,
+    volume: k === undefined ? NaN : total.charge * k,
   }
 }
 export function removal(

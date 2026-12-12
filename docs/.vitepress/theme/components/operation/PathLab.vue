@@ -60,29 +60,51 @@ const report = ref(''),
   g = ref(1),
   b = ref(128),
   pattern = ref(2000)
+const bitmapFile = ref<ArrayBuffer>()
+const suggested = ref('')
+const parsed = computed(() => {
+  if (!bitmapFile.value) return report.value
+  try {
+    const valid = Number.isFinite(pattern.value) && pattern.value >= 100
+    const r = readRgb(bitmapFile.value, valid ? pattern.value : 100)
+    return [
+      '24-bit RGB BMP',
+      r.width + ' × ' + r.height + ' 像素',
+      r.topDown ? '自上而下' : '自下而上',
+      '开束像素 ' + r.open,
+      valid
+        ? '累计 ' + f(r.us) + ' µs'
+        : '填写导出时的图形最大驻留后计算时间与电荷',
+      valid && pa.value > 0
+        ? '按 ' + pa.value + ' pA 估算电荷 ' + f(r.us * pa.value * 1e-9) + ' nC'
+        : '',
+    ]
+      .filter(Boolean)
+      .join(' · ')
+  } catch (e) {
+    return (e as Error).message
+  }
+})
+let request = 0
 async function inspect(event: Event) {
   const file = (event.target as HTMLInputElement).files?.[0]
   if (!file) return
+  const version = ++request
+  bitmapFile.value = undefined
+  report.value = ''
   try {
     if (file.size > 12e6) throw Error('文件限 12 MB')
+    const buffer = await file.arrayBuffer()
+    if (version !== request) return
     if (file.name.toLowerCase().endsWith('.bmp')) {
-      const r = readRgb(await file.arrayBuffer(), pattern.value)
-      report.value =
-        '24-bit RGB BMP，' +
-        r.width +
-        ' × ' +
-        r.height +
-        ' 像素；文件行序' +
-        (r.topDown ? '自上而下' : '自下而上') +
-        '；开束像素 ' +
-        r.open +
-        '，累计 ' +
-        f(r.us) +
-        ' µs，电荷 ' +
-        f(r.us * pa.value * 1e-9) +
-        ' nC'
+      const match = file.name.match(/-max([\d.]+)ns-([\d.]+)pA\.bmp$/i)
+      suggested.value = match
+        ? '文件名提示 ' + match[1] + ' ns、' + match[2] + ' pA。请与设计核对。'
+        : ''
+      pattern.value = match ? Number(match[1]) : NaN
+      bitmapFile.value = buffer
     } else {
-      const r = inspectStream(await file.text())
+      const r = inspectStream(new TextDecoder().decode(buffer))
       report.value =
         r.count +
         ' 点 × ' +
@@ -200,6 +222,16 @@ function advanceOne() {
       </button>
       <div class="op-inputs">
         <label
+          >图形最大驻留 (ns)<input
+            type="number"
+            min="100"
+            step="any"
+            :value="Number.isFinite(pattern) ? pattern : ''"
+            @input="
+              pattern = ($event.target as HTMLInputElement).valueAsNumber
+            "
+        /></label>
+        <label
           >绿色 G<input type="range" min="0" max="255" v-model.number="g" />{{
             g
           }}</label
@@ -209,7 +241,12 @@ function advanceOne() {
           }}</label
         >
       </div>
-      <p>
+      <p class="op-note">
+        BMP 只保存相对编码。请填入导出时的最大驻留，电荷使用上方电流计算。{{
+          bitmapFile ? suggested : '2000 ns 为教学初值。'
+        }}
+      </p>
+      <p v-if="Number.isFinite(pattern) && pattern >= 100">
         图形驻留 {{ pattern }} ns，教学映射开束
         {{ f(bitmapDwell(g, b, pattern)) }} ns。
       </p>
@@ -219,7 +256,7 @@ function advanceOne() {
           accept=".bmp,.str,.txt"
           @change="inspect"
       /></label>
-      <p role="status">{{ report }}</p>
+      <p role="status">{{ parsed }}</p>
     </details>
   </section>
 </template>

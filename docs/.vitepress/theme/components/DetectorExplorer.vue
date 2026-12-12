@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import FigureDetail from './figures/FigureDetail.vue'
 import ArrowHead from './figures/ArrowHead.vue'
 import { computed, ref, watch } from 'vue'
 import { detectors, type Beam } from '../lib/detectors'
@@ -111,6 +112,26 @@ const color = computed(() => {
   }
   return colors[type ?? ''] ?? 'custom-ray'
 })
+const tasks = [
+  ['找样与标记', 'SEM', 'ETD', 'SE', 'Field-Free'],
+  ['表面细节', 'SEM', 'TLD', 'SE', 'Immersion'],
+  ['看深槽底', 'SEM', 'TLD', 'Down-hole Visibility', 'Immersion'],
+  ['比较次级离子', 'FIB', 'ICE', 'SI', 'Field-Free'],
+  ['确认元素', 'SEM', 'EDS', 'X-rays', 'EDX'],
+] as const
+function loadTask([
+  ,
+  source,
+  channel,
+  readout,
+  objective,
+]: (typeof tasks)[number]) {
+  decel.value = false
+  beam.value = source
+  lens.value = objective
+  selected.value = channel
+  mode.value = readout
+}
 function choose(id: string) {
   if (choices.value.some((d) => d.id === id)) selected.value = id
 }
@@ -132,6 +153,26 @@ function toggle(i: number) {
         总览叠加各个可安装位置。高亮显示当前选择，下方列出型号配置及模式依据。腔体俯视图标出
         ETD、ICE、CCD 与腔门。
       </p>
+    </div>
+    <div
+      class="lab-presets task-choices"
+      role="group"
+      aria-label="按观察目标选通道"
+    >
+      <button
+        v-for="task in tasks"
+        :key="task[0]"
+        :aria-pressed="
+          beam === task[1] &&
+          selected === task[2] &&
+          mode === task[3] &&
+          lens === task[4] &&
+          !decel
+        "
+        @click="loadTask(task)"
+      >
+        {{ task[0] }}
+      </button>
     </div>
     <div class="op-inputs explorer-inputs">
       <label
@@ -172,172 +213,196 @@ function toggle(i: number) {
         Beam Deceleration</label
       >
     </div>
-    <svg
-      viewBox="0 0 660 492"
-      class="scientific-svg detector-section"
-      role="img"
-      aria-label="双束系统共轴剖面，电子束和离子束在样品上相交，各探测器围绕样品布置"
-    >
-      <defs>
-        <ArrowHead id="detector-arrow" :size="11" />
-      </defs>
-      <path
-        d="M38 245q0-47 46-47h39l65 39h100l30-30h75l38 23h147q44 0 44 44v126q0 45-45 45H83q-45 0-45-46Z"
-        class="chamber"
-      />
-      <path
-        d="M39 287h15v96H39m14-88h15v80H53M607 277h15m-15 107h15"
-        class="shell"
-      />
-      <text x="66" y="428" class="small">样品腔</text>
-
-      <g transform="translate(350 372) rotate(-52)">
+    <div class="task-hint" aria-live="polite">
+      <template v-if="modeMismatch"
+        >{{ compatibility }}
+        <button @click="lens = 'Field-Free'">
+          切换到 Field-Free
+        </button></template
+      >
+      <template v-else
+        ><strong>{{ selected }} · {{ mode }}</strong
+        >　{{ detector.use }}</template
+      >
+    </div>
+    <FigureDetail :width="660">
+      <svg
+        viewBox="0 0 660 492"
+        class="scientific-svg detector-section"
+        role="group"
+        aria-label="双束系统共轴剖面，电子束和离子束在样品上相交，各探测器围绕样品布置"
+      >
+        <defs>
+          <ArrowHead id="detector-arrow" :size="11" />
+        </defs>
         <path
-          d="M-43-303h86v18h7v21h-7v110l-10 13v22L13-81h-26l-20-38v-22l-10-13v-110h-7v-21h7Z"
+          d="M38 245q0-47 46-47h39l65 39h100l30-30h75l38 23h147q44 0 44 44v126q0 45-45 45H83q-45 0-45-46Z"
+          class="chamber"
+        />
+        <path
+          d="M39 287h15v96H39m14-88h15v80H53M607 277h15m-15 107h15"
+          class="shell"
+        />
+        <text x="66" y="428" class="small">样品腔</text>
+
+        <g transform="translate(350 372) rotate(-52)">
+          <path
+            d="M-43-303h86v18h7v21h-7v110l-10 13v22L13-81h-26l-20-38v-22l-10-13v-110h-7v-21h7Z"
+            class="shell"
+          />
+          <path
+            d="M-32-293h64v134l-15 28v25L8-87H-8l-9-19v-25l-15-28Z"
+            class="cavity"
+          />
+          <path
+            d="M-40-273h80m-83 97h86m-34 88h-18M-24-221h15m18 0h15M-23-169h16m14 0h16"
+            class="instrument"
+          />
+          <path
+            d="M-14-283h28L0-266Z M-15-184h12v7h-12m18-7h12v7H3Z"
+            class="cap-material"
+          />
+          <path
+            d="M0-266v266"
+            class="ion beam"
+            :class="{ inactive: beam !== 'FIB' }"
+          />
+        </g>
+        <text x="91" y="119" class="strong">FIB 离子柱</text>
+
+        <path
+          d="M305 38h90v18h7v18h-7v77l-6 12v39l-14 18v19l-11 13h-28l-11-13v-19l-14-18v-39l-6-12V74h-7V56h7Z"
           class="shell"
         />
         <path
-          d="M-32-293h64v134l-15 28v25L8-87H-8l-9-19v-25l-15-28Z"
+          d="M323 48h54v103l-9 19v41l-10 16v18h-16v-18l-10-16v-41l-9-19Z"
           class="cavity"
         />
         <path
-          d="M-40-273h80m-83 97h86m-34 88h-18M-24-221h15m18 0h15M-23-169h16m14 0h16"
+          d="M307 66h86m-87 84h88m-64 63h40m-35 26h30M323 99h16m22 0h16"
           class="instrument"
         />
         <path
-          d="M-14-283h28L0-266Z M-15-184h12v7h-12m18-7h12v7H3Z"
+          d="M338 54h24l-12 16Z M324 90h14v13h-14m38-13h14v13h-14Z"
           class="cap-material"
         />
         <path
-          d="M0-266v266"
-          class="ion beam"
-          :class="{ inactive: beam !== 'FIB' }"
+          d="M350 71v301"
+          class="sem beam"
+          :class="{ inactive: beam !== 'SEM' }"
         />
-      </g>
-      <text x="91" y="119" class="strong">FIB 离子柱</text>
+        <text x="412" y="57" class="strong">SEM 电子柱</text>
+        <path d="M275 108h-7v46h7" class="annotation" />
+        <text x="191" y="136" class="small">柱内功能区</text>
+        <path d="M365 247h94" class="annotation" />
+        <text x="468" y="252" class="small">Pole Piece</text>
 
-      <path
-        d="M305 38h90v18h7v18h-7v77l-6 12v39l-14 18v19l-11 13h-28l-11-13v-19l-14-18v-39l-6-12V74h-7V56h7Z"
-        class="shell"
-      />
-      <path
-        d="M323 48h54v103l-9 19v41l-10 16v18h-16v-18l-10-16v-41l-9-19Z"
-        class="cavity"
-      />
-      <path
-        d="M307 66h86m-87 84h88m-64 63h40m-35 26h30M323 99h16m22 0h16"
-        class="instrument"
-      />
-      <path
-        d="M338 54h24l-12 16Z M324 90h14v13h-14m38-13h14v13h-14Z"
-        class="cap-material"
-      />
-      <path
-        d="M350 71v301"
-        class="sem beam"
-        :class="{ inactive: beam !== 'SEM' }"
-      />
-      <text x="412" y="57" class="strong">SEM 电子柱</text>
-      <path d="M275 108h-7v46h7" class="annotation" />
-      <text x="191" y="136" class="small">柱内功能区</text>
-      <path d="M365 247h94" class="annotation" />
-      <text x="468" y="252" class="small">Pole Piece</text>
+        <path d="M350 316a56 56 0 0 0-44.13 21.52" class="dimension" />
+        <text x="305" y="302" class="small">52°</text>
+        <path
+          v-if="beam === 'SEM' && lens !== 'Field-Free'"
+          d="M339 244Q301 281 333 340M361 244Q399 281 367 340M343 248Q323 285 341 326M357 248Q377 285 359 326"
+          class="sem field"
+          :opacity="lens === 'EDX' ? 0.35 : 0.7"
+        />
+        <path
+          v-if="decel"
+          d="M318 362Q350 321 382 362M327 366Q350 339 373 366"
+          class="ion field"
+        />
 
-      <path d="M350 316a56 56 0 0 0-44.13 21.52" class="dimension" />
-      <text x="305" y="302" class="small">52°</text>
-      <path
-        v-if="beam === 'SEM' && lens !== 'Field-Free'"
-        d="M339 244Q301 281 333 340M361 244Q399 281 367 340M343 248Q323 285 341 326M357 248Q377 285 359 326"
-        class="sem field"
-        :opacity="lens === 'EDX' ? 0.35 : 0.7"
-      />
-      <path
-        v-if="decel"
-        d="M318 362Q350 321 382 362M327 366Q350 339 373 366"
-        class="ion field"
-      />
+        <path d="M298 374h104v8H298Z" class="material" />
+        <path d="M343 368h14v6h-14Z" class="cap-material" />
+        <circle cx="350" cy="372" r="3" class="coincidence" />
+        <text x="413" y="377" class="small">样品 / 双束交会点</text>
+        <path
+          d="M274 391h30v31h92v-31h29v18h-20v31h-110v-31h-21Z"
+          class="shell"
+        />
+        <path d="M287 440h126v11H287Z" class="shell" />
+        <text x="262" y="438" class="small" text-anchor="end">承样台</text>
 
-      <path d="M298 374h104v8H298Z" class="material" />
-      <path d="M343 368h14v6h-14Z" class="cap-material" />
-      <circle cx="350" cy="372" r="3" class="coincidence" />
-      <text x="413" y="377" class="small">样品 / 双束交会点</text>
-      <path
-        d="M274 391h30v31h92v-31h29v18h-20v31h-110v-31h-21Z"
-        class="shell"
-      />
-      <path d="M287 440h126v11H287Z" class="shell" />
-      <text x="262" y="438" class="small" text-anchor="end">承样台</text>
-
-      <g
-        v-for="d in detectors"
-        :key="d.id"
-        :data-detector="d.id"
-        :class="['detector-node', { active: d.id === selected }]"
-        @click="choose(d.id)"
-      >
-        <g :transform="'translate(' + d.at.join(' ') + ')'">
-          <g v-if="d.id === 'ETD'">
+        <g
+          v-for="d in detectors"
+          :key="d.id"
+          :data-detector="d.id"
+          :class="['detector-node', { active: d.id === selected }]"
+          role="button"
+          :aria-label="'图中选择 ' + d.id"
+          :aria-pressed="selected === d.id"
+          :aria-disabled="!d[beam]"
+          :tabindex="d[beam] ? 0 : -1"
+          @keydown.space.prevent="choose(d.id)"
+          @keydown.enter.prevent="choose(d.id)"
+          @click="choose(d.id)"
+        >
+          <g :transform="'translate(' + d.at.join(' ') + ')'">
+            <g v-if="d.id === 'ETD'">
+              <path
+                d="M0-11h10v22H0Zm10 3h35v16H10Zm35 2h13v12H45Z"
+                class="sensor"
+              />
+              <path d="M-4-12v24M5-10v20" class="annotation" />
+            </g>
+            <g v-else-if="d.id === 'ICE'" transform="rotate(32)">
+              <path
+                d="M-29-12h20L0-7v14l-9 5h-20Zm16 0v24m9-21v18"
+                class="sensor"
+              />
+            </g>
+            <g v-else-if="d.id === 'DBS'">
+              <path
+                d="M-21-6q21-8 42 0v6q-21 8-42 0Z M20-3h75v5H20Z"
+                class="sensor"
+              />
+              <path d="M-5-4q5-3 10 0-5 3-10 0Z" class="cavity" />
+            </g>
+            <g v-else-if="d.id === 'STEM 3+'">
+              <path d="M-42-4q42-10 84 0v7q-42 12-84 0Z" class="sensor" />
+              <ellipse cy="-3" rx="31" ry="5" class="annotation" />
+              <ellipse cy="-3" rx="12" ry="2.6" class="annotation" />
+            </g>
+            <g v-else-if="d.id === 'EDS'" transform="rotate(-37)">
+              <path
+                d="M0-7h12v14H0Z M12-13h46v26H12Z M39-13v26"
+                class="sensor"
+              />
+            </g>
             <path
-              d="M0-11h10v22H0Zm10 3h35v16H10Zm35 2h13v12H45Z"
+              v-else-if="d.id === 'CCD'"
+              d="M-27-12h19v24h-19Zm19 3h9V9h-9Zm9 2 10 4v6L1 8Z"
               class="sensor"
             />
-            <path d="M-4-12v24M5-10v20" class="annotation" />
+            <path v-else d="M-10-4h7v8h-7m13-8h7v8H3Z" class="sensor" />
           </g>
-          <g v-else-if="d.id === 'ICE'" transform="rotate(32)">
-            <path
-              d="M-29-12h20L0-7v14l-9 5h-20Zm16 0v24m9-21v18"
-              class="sensor"
-            />
-          </g>
-          <g v-else-if="d.id === 'DBS'">
-            <path
-              d="M-21-6q21-8 42 0v6q-21 8-42 0Z M20-3h75v5H20Z"
-              class="sensor"
-            />
-            <path d="M-5-4q5-3 10 0-5 3-10 0Z" class="cavity" />
-          </g>
-          <g v-else-if="d.id === 'STEM 3+'">
-            <path d="M-42-4q42-10 84 0v7q-42 12-84 0Z" class="sensor" />
-            <ellipse cy="-3" rx="31" ry="5" class="annotation" />
-            <ellipse cy="-3" rx="12" ry="2.6" class="annotation" />
-          </g>
-          <g v-else-if="d.id === 'EDS'" transform="rotate(-37)">
-            <path d="M0-7h12v14H0Z M12-13h46v26H12Z M39-13v26" class="sensor" />
-          </g>
-          <path
-            v-else-if="d.id === 'CCD'"
-            d="M-27-12h19v24h-19Zm19 3h9V9h-9Zm9 2 10 4v6L1 8Z"
-            class="sensor"
-          />
-          <path v-else d="M-10-4h7v8h-7m13-8h7v8H3Z" class="sensor" />
+          <path v-if="d.id === 'ICD'" d="M374 116h47" class="annotation" />
+          <path v-if="d.id === 'MD'" d="M374 141h47" class="annotation" />
+          <path v-if="d.id === 'TLD'" d="M357 187h64" class="annotation" />
+          <text :x="d.labelAt[0]" :y="d.labelAt[1]">
+            {{ d.id === 'DBS' ? 'DBS · ABS / CBS' : d.id }}
+          </text>
         </g>
-        <path v-if="d.id === 'ICD'" d="M374 116h47" class="annotation" />
-        <path v-if="d.id === 'MD'" d="M374 141h47" class="annotation" />
-        <path v-if="d.id === 'TLD'" d="M357 187h64" class="annotation" />
-        <text :x="d.labelAt[0]" :y="d.labelAt[1]">
-          {{ d.id === 'DBS' ? 'DBS · ABS / CBS' : d.id }}
-        </text>
-      </g>
-      <path
-        v-for="p in path"
-        :key="p"
-        :d="p"
-        :class="[color, 'signal-path']"
-        data-signal-path="true"
-        marker-end="url(#detector-arrow)"
-      />
-      <path
-        v-if="mixedSignal"
-        :d="`M350 372Q375 314 357 251L357 ${detector.at[1] + 15}L${detector.at[0] + 8} ${detector.at[1]}`"
-        class="se signal-path"
-        data-signal-path="true"
-        marker-end="url(#detector-arrow)"
-      />
-      <path d="M39 471h22m153 0h22m155 0h22" class="annotation" />
-      <text x="68" y="477" class="small">入射束沿柱轴</text>
-      <text x="243" y="477" class="small">信号箭头</text>
-      <text x="420" y="477" class="small">柱内功能示意</text>
-    </svg>
+        <path
+          v-for="p in path"
+          :key="p"
+          :d="p"
+          :class="[color, 'signal-path']"
+          data-signal-path="true"
+          marker-end="url(#detector-arrow)"
+        />
+        <path
+          v-if="mixedSignal"
+          :d="`M350 372Q375 314 357 251L357 ${detector.at[1] + 15}L${detector.at[0] + 8} ${detector.at[1]}`"
+          class="se signal-path"
+          data-signal-path="true"
+          marker-end="url(#detector-arrow)"
+        />
+        <path d="M39 471h22m153 0h22m155 0h22" class="annotation" />
+        <text x="68" y="477" class="small">入射束沿柱轴</text>
+        <text x="243" y="477" class="small">信号箭头</text>
+        <text x="420" y="477" class="small">柱内功能示意</text>
+      </svg>
+    </FigureDetail>
     <div class="signal-key" aria-label="信号图例">
       <span
         v-for="[css, label] in [
